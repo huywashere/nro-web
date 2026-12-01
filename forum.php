@@ -293,11 +293,11 @@ document.querySelectorAll('[data-ranking]').forEach(function (button) {
         </figure>
 
         <figure>
-            <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-iOS-unsigned.ipa" title="Tải IPA chưa ký, chưa cài trực tiếp được">
+            <a href="/tai-game.php#ios" title="Chưa có bản iOS">
                 <img style="margin-bottom:0px" height="35" src="/images/ip.png" alt="CHÚ BÉ RỒNG ONLINE">
             </a>
             <figcaption>
-                <a href="/tai-game.php#ios">IPA chưa ký</a> <br> <br>
+                <a href="/tai-game.php#ios">Chưa có iOS</a> <br> <br>
             </figcaption>
         </figure>
         <figure>
