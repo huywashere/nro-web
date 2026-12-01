@@ -254,7 +254,7 @@ document.querySelectorAll('[data-ranking]').forEach(function (button) {
                                 <div id="box_login_ads">
     <div id="columns" style="text-align:center">
         <figure>
-            <a href="/download/NRO.rar?v=20260213-1348" download> <img height="35" src="/images/jar.png" alt="CHÚ BÉ RỒNG ONLINE"></a>
+            <a href="/tai-game.php" download> <img height="35" src="/images/jar.png" alt="CHÚ BÉ RỒNG ONLINE"></a>
             <br>
             </a>
             <figcaption>
@@ -265,7 +265,7 @@ document.querySelectorAll('[data-ranking]').forEach(function (button) {
         </figure>
 
         <!-- <figure>
-            <a href="/download/NRO.apk?v=20260603-2358" title="CHÚ BÉ RỒNG ONLINE">
+            <a href="/tai-game.php" title="CHÚ BÉ RỒNG ONLINE">
                 <img height="35" src="/images/android.png" alt="CHÚ BÉ RỒNG ONLINE">
             </a>
             <figcaption><span style="color:rgb(209, 9, 50);">244</span>
@@ -275,7 +275,7 @@ document.querySelectorAll('[data-ranking]').forEach(function (button) {
         </figure> -->
 
         <figure>
-            <a href="/download/NRO.apk?v=20260603-2358" title="CHÚ BÉ RỒNG ONLINE">
+            <a href="/tai-game.php" title="CHÚ BÉ RỒNG ONLINE">
                 <img height="35" src="/images/play.png" alt="CHÚ BÉ RỒNG ONLINE">
             </a>
             <figcaption><span style="color:rgb(209, 9, 50);">244</span>
@@ -284,7 +284,7 @@ document.querySelectorAll('[data-ranking]').forEach(function (button) {
         </figure>
 
         <figure>
-            <a href="/download/NRO.rar?v=20260610-2022" title="CHÚ BÉ RỒNG ONLINE">
+            <a href="/tai-game.php" title="CHÚ BÉ RỒNG ONLINE">
                 <img height="35" src="/images/pc.png" alt="CHÚ BÉ RỒNG ONLINE">
             </a>
             <figcaption><span style="color:rgb(209, 9, 50);">244</span>
@@ -293,11 +293,11 @@ document.querySelectorAll('[data-ranking]').forEach(function (button) {
         </figure>
 
         <figure>
-            <a href="<?php echo htmlspecialchars($testflight_url ?? 'https://testflight.apple.com/join/FWEJoZEB'); ?>" title="CHÚ BÉ RỒNG ONLINE">
+            <a href="/tai-game.php#ios" title="CHÚ BÉ RỒNG ONLINE">
                 <img style="margin-bottom:0px" height="35" src="/images/ip.png" alt="CHÚ BÉ RỒNG ONLINE">
             </a>
             <figcaption>
-                <a href="<?php echo htmlspecialchars($testflight_url ?? 'https://testflight.apple.com/join/FWEJoZEB'); ?>">Testflight 1</a> <br> <br>
+                <a href="/tai-game.php#ios">Testflight 1</a> <br> <br>
             </figcaption>
         </figure>
         <figure>
