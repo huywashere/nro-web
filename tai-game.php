@@ -26,7 +26,8 @@ $release = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12
     <div class="cards">
         <article><h2>Windows</h2><p>Giải nén toàn bộ tệp ZIP, sau đó chạy <code>Ngọc Rồng 2/Nro2.online.exe</code>.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2-online-Windows.zip', ENT_QUOTES) ?>">Tải bản Windows</a><p>49,3 MB</p></article>
         <article><h2>Android</h2><p>Tải APK và cài đặt trên thiết bị Android.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2-online-Android.apk', ENT_QUOTES) ?>">Tải bản Android</a><p>42,1 MB</p></article>
-        <article id="ios"><h2>iPhone / iPad</h2><p>Gói IPA hiện chưa có hồ sơ ký cài đặt. Chúng tôi chưa có bản iOS cài trực tiếp hoặc bản chơi trên trình duyệt.</p><p>Vui lòng chờ bản được ký và phát hành qua kênh cài đặt phù hợp.</p></article>
+        <article id="ios"><h2>iPhone / iPad</h2><p>Gói IPA chưa có chữ ký và hồ sơ cài đặt. Bạn có thể tải tệp để kiểm tra kỹ thuật, nhưng chưa thể cài trực tiếp để chơi.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2-online-iOS-unsigned.ipa', ENT_QUOTES) ?>">Tải IPA chưa ký</a><p>30,7 MB</p></article>
+        <article id="java"><h2>Java</h2><p>Chưa có client Java hợp lệ. Tệp JAR cũ trên máy chủ web là chương trình server, không chạy như game client. Vui lòng chọn bản Windows hoặc Android ở trên.</p></article>
     </div>
     <p class="note">Đây là các gói client; dữ liệu tài khoản và nhân vật nằm trên máy chủ game, không nằm trong tệp tải. Khả năng đăng nhập và chơi thực tế trên từng thiết bị vẫn cần được kiểm thử.</p>
 </main></body></html>

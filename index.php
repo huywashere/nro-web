@@ -102,7 +102,7 @@ var url;
 </script>
 <div id="columns" style="text-align:center; display:flex; justify-content:center; gap:20px; flex-wrap:wrap;">						
 	<figure>
-    <a href="/tai-game.php" download title="CHÚ BÉ RỒNG ONLINE - JAVA"><img height="35"
+    <a href="/tai-game.php#java" title="Chưa có bản Java client"><img height="35"
              src="/images/jar.png"
              alt="CHÚ BÉ RỒNG ONLINE">
     </a>
@@ -118,7 +118,7 @@ var url;
 		<a href="/?c=huong-dan">Hướng dẫn cài</a></figcaption> -->
 	</figure> 
 	<figure>
-	  <a href="/tai-game.php" title="CHÚ BÉ RỒNG ONLINE">
+	  <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Android.apk" title="Tải APK Android">
 		<img height="35" src="/images/play.png" alt="CHÚ BÉ RỒNG ONLINE">
 		</a>
 	  <!-- <figcaption><span style="color:rgb(209, 9, 50);">246</span>  -->
@@ -126,14 +126,14 @@ var url;
 	</figure>
 	
 	<figure>
-	  <a href="/tai-game.php" title="CHÚ BÉ RỒNG ONLINE">
+	  <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Windows.zip" title="Tải bản Windows ZIP">
 		<img height="35" src="/images/pc.png" alt="CHÚ BÉ RỒNG ONLINE">
 		</a>
 	  <!-- <figcaption><span style="color:rgb(209, 9, 50);">246</span> -->
 		<br> <br></figcaption>
 	</figure>
 	<figure>
-		<a href="/tai-game.php#ios" title="CHÚ BÉ RỒNG ONLINE">
+		<a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-iOS-unsigned.ipa" title="Tải IPA chưa ký, chưa cài trực tiếp được">
 		<img style="margin-bottom:0px" height="35" src="/images/ip.png" alt="CHÚ BÉ RỒNG ONLINE">
 		</a>
 	  <!-- <figcaption>

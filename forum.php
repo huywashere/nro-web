@@ -254,11 +254,11 @@ document.querySelectorAll('[data-ranking]').forEach(function (button) {
                                 <div id="box_login_ads">
     <div id="columns" style="text-align:center">
         <figure>
-            <a href="/tai-game.php" download> <img height="35" src="/images/jar.png" alt="CHÚ BÉ RỒNG ONLINE"></a>
+            <a href="/tai-game.php#java" title="Chưa có bản Java client"> <img height="35" src="/images/jar.png" alt="Thông tin bản Java"></a>
             <br>
             </a>
             <figcaption>
-                <span style="color:rgb(209, 9, 50);">237</span> <a href="#" onclick="if (!window.__cfRLUnblockHandlers) return false; openWinjad()" title="CHÚ BÉ RỒNG ONLINE" target="_blank" data-cf-modified-6e49640f1ec245fe06a7b8fa-="">
+                <span style="color:rgb(209, 9, 50);">Chưa có</span> <a href="#" onclick="if (!window.__cfRLUnblockHandlers) return false; openWinjad()" title="CHÚ BÉ RỒNG ONLINE" target="_blank" data-cf-modified-6e49640f1ec245fe06a7b8fa-="">
                 </a>
                 <br> <br>
             </figcaption>
@@ -275,29 +275,29 @@ document.querySelectorAll('[data-ranking]').forEach(function (button) {
         </figure> -->
 
         <figure>
-            <a href="/tai-game.php" title="CHÚ BÉ RỒNG ONLINE">
-                <img height="35" src="/images/play.png" alt="CHÚ BÉ RỒNG ONLINE">
+            <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Android.apk" title="Tải APK Android">
+                <img height="35" src="/images/play.png" alt="Tải bản Android">
             </a>
-            <figcaption><span style="color:rgb(209, 9, 50);">244</span>
+            <figcaption><span style="color:rgb(209, 9, 50);">APK 42 MB</span>
                 <br> <br>
             </figcaption>
         </figure>
 
         <figure>
-            <a href="/tai-game.php" title="CHÚ BÉ RỒNG ONLINE">
-                <img height="35" src="/images/pc.png" alt="CHÚ BÉ RỒNG ONLINE">
+            <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Windows.zip" title="Tải bản Windows ZIP">
+                <img height="35" src="/images/pc.png" alt="Tải bản Windows">
             </a>
-            <figcaption><span style="color:rgb(209, 9, 50);">244</span>
+            <figcaption><span style="color:rgb(209, 9, 50);">ZIP 49 MB</span>
                 <br> <br>
             </figcaption>
         </figure>
 
         <figure>
-            <a href="/tai-game.php#ios" title="CHÚ BÉ RỒNG ONLINE">
+            <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-iOS-unsigned.ipa" title="Tải IPA chưa ký, chưa cài trực tiếp được">
                 <img style="margin-bottom:0px" height="35" src="/images/ip.png" alt="CHÚ BÉ RỒNG ONLINE">
             </a>
             <figcaption>
-                <a href="/tai-game.php#ios">Testflight 1</a> <br> <br>
+                <a href="/tai-game.php#ios">IPA chưa ký</a> <br> <br>
             </figcaption>
         </figure>
         <figure>
