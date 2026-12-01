@@ -1,0 +1,28 @@
+# Local credentials and runtime data
+.env
+.env.*
+!.env.example
+*.log
+counter.json
+*.sql
+!payments.sql
+*.db
+*.sqlite
+*.bak
+
+# Game client binaries and user uploaded media
+download/
+images/forum/
+images/avatar/*
+!images/avatar/0.png
+
+# Legacy utility scripts that must not be published
+images/bootstrap.php
+images/css.php
+get_cols.php
+
+# Editor and OS files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

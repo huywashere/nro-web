@@ -1,0 +1,77 @@
+<?php
+session_start();
+require_once __DIR__ . '/payment_lib.php';
+if (empty($_SESSION['id'])) { header('Location: /dang-nhap.php'); exit; }
+$accountId = (int)$_SESSION['id'];
+if (empty($_SESSION['deposit_csrf'])) $_SESSION['deposit_csrf'] = bin2hex(random_bytes(32));
+$error = ''; $notice = '';
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    $amount = filter_input(INPUT_POST, 'amount', FILTER_VALIDATE_INT);
+    $method = (string)($_POST['method'] ?? '');
+    if (!hash_equals($_SESSION['deposit_csrf'], (string)($_POST['csrf'] ?? ''))) $error = 'Phiên không hợp lệ. Tải lại trang.';
+    elseif ($amount === false || $amount === null || $amount < 10000 || $amount > 1000000) $error = 'Số tiền phải từ 10.000 đến 1.000.000 đồng.';
+    elseif (!in_array($method, ['momo', 'bank'], true)) $error = 'Phương thức không hợp lệ.';
+    elseif ($method === 'bank' && (payment_config('APIPAY_ACCESS_KEY') !== '' || payment_config('APIPAY_SECRET_KEY') !== '' || payment_config('APIPAY_BANK_PUBLIC_ID') !== '') && !apipay_enabled()) $error = 'Cấu hình ApiPay chưa đầy đủ.';
+    elseif ($method === 'bank' && !apipay_enabled() && (!payment_config('BANK_NAME') || !payment_config('BANK_ACCOUNT') || !payment_config('BANK_HOLDER'))) $error = 'Chuyển khoản chưa được cấu hình.';
+    elseif ($method === 'momo' && (!payment_config('MOMO_PARTNER_CODE') || !payment_config('MOMO_ACCESS_KEY') || !payment_config('MOMO_SECRET_KEY'))) $error = 'MoMo chưa được cấu hình.';
+    else {
+        try {
+            $orderId = 'NAP' . strtoupper(bin2hex(random_bytes(12)));
+            $stmt = $conn->prepare('INSERT INTO deposit_orders (order_id, account_id, method, amount) VALUES (?, ?, ?, ?)');
+            $stmt->bind_param('sisi', $orderId, $accountId, $method, $amount); $stmt->execute(); $stmt->close();
+            if ($method === 'bank') {
+                if (apipay_enabled()) {
+                    try {
+                        $payment = apipay_create_request($orderId, $amount);
+                        $stmt = $conn->prepare('INSERT INTO apipay_requests (order_id, public_id, bank_public_id, bank_code, account_number, pay_url) VALUES (?, ?, ?, ?, ?, ?)');
+                        $bankId = payment_config('APIPAY_BANK_PUBLIC_ID');
+                        $stmt->bind_param('ssssss', $orderId, $payment['publicId'], $bankId, $payment['bankCode'], $payment['accountNumber'], $payment['payUrl']);
+                        $stmt->execute(); $stmt->close();
+                    } catch (Throwable $e) {
+                        $stmt = $conn->prepare("UPDATE deposit_orders SET status='rejected' WHERE order_id=? AND status='pending'");
+                        $stmt->bind_param('s', $orderId); $stmt->execute(); $stmt->close();
+                        throw $e;
+                    }
+                }
+                header('Location: /nap-tien.php?order=' . urlencode($orderId)); exit;
+            }
+            $base = payment_base_url();
+            $payload = [
+                'partnerCode' => payment_config('MOMO_PARTNER_CODE'), 'requestType' => 'captureWallet',
+                'ipnUrl' => $base . '/momo-ipn.php', 'redirectUrl' => $base . '/nap-tien.php?order=' . rawurlencode($orderId),
+                'orderId' => $orderId, 'amount' => (string)$amount, 'orderInfo' => 'Nap tai khoan ' . $accountId,
+                'requestId' => $orderId, 'extraData' => '', 'lang' => 'vi'
+            ];
+            $keys = ['accessKey' => payment_config('MOMO_ACCESS_KEY'), 'amount' => $payload['amount'], 'extraData' => '', 'ipnUrl' => $payload['ipnUrl'], 'orderId' => $orderId, 'orderInfo' => $payload['orderInfo'], 'partnerCode' => $payload['partnerCode'], 'redirectUrl' => $payload['redirectUrl'], 'requestId' => $orderId, 'requestType' => 'captureWallet'];
+            $parts = []; foreach ($keys as $key => $value) $parts[] = $key . '=' . $value;
+            $payload['signature'] = hash_hmac('sha256', implode('&', $parts), payment_config('MOMO_SECRET_KEY'));
+            $endpoint = payment_config('MOMO_ENV') === 'production' ? 'https://payment.momo.vn/v2/gateway/api/create' : 'https://test-payment.momo.vn/v2/gateway/api/create';
+            $ch = curl_init($endpoint);
+            curl_setopt_array($ch, [CURLOPT_POST => true, CURLOPT_POSTFIELDS => json_encode($payload), CURLOPT_HTTPHEADER => ['Content-Type: application/json'], CURLOPT_RETURNTRANSFER => true, CURLOPT_TIMEOUT => 15]);
+            $response = curl_exec($ch); $http = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
+            $result = json_decode((string)$response, true);
+            if ($http !== 200 || !is_array($result) || (int)($result['resultCode'] ?? -1) !== 0 || !filter_var($result['payUrl'] ?? '', FILTER_VALIDATE_URL) || !str_starts_with($result['payUrl'], 'https://')) throw new RuntimeException('Không tạo được yêu cầu thanh toán MoMo.');
+            header('Location: ' . $result['payUrl']); exit;
+        } catch (Throwable $e) { error_log('Deposit create error: ' . $e->getMessage()); $error = 'Không thể tạo đơn nạp. Vui lòng thử lại sau.'; }
+    }
+}
+$order = null;
+if (isset($_GET['order'])) {
+    $id = (string)$_GET['order'];
+    $stmt = $conn->prepare('SELECT d.order_id, d.method, d.amount, d.status, r.bank_code, r.account_number, r.pay_url FROM deposit_orders d LEFT JOIN apipay_requests r ON r.order_id=d.order_id WHERE d.order_id=? AND d.account_id=?');
+    $stmt->bind_param('si', $id, $accountId); $stmt->execute(); $order = $stmt->get_result()->fetch_assoc(); $stmt->close();
+}
+$stmt = $conn->prepare('SELECT order_id, method, amount, status, created_at FROM deposit_orders WHERE account_id=? ORDER BY id DESC LIMIT 20');
+$stmt->bind_param('i', $accountId); $stmt->execute(); $history = $stmt->get_result()->fetch_all(MYSQLI_ASSOC); $stmt->close();
+?>
+<!doctype html><html lang="vi"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Nạp Tiền - Chú Bé Rồng Online</title><link rel="icon" href="/favicon.ico"><link rel="stylesheet" href="/view/static/css/template.css?v=1.10"><link rel="stylesheet" href="/view/static/css/site-fixes.css?v=7"><style>
+.deposit-content{background:#ffaf4c;padding:18px 16px 26px;color:#4b2817;min-height:400px}.deposit-content h1{font-size:24px;color:#e85213;margin:0 0 12px;border-bottom:1px solid #d5883b;padding-bottom:8px}.deposit-content h2{font-size:19px;color:#d94c13;margin:24px 0 8px}.deposit-content p{line-height:1.5}.deposit-content label{display:block;margin:15px 0 6px;font-weight:bold}.deposit-content input,.deposit-content select{font:inherit;padding:10px;width:100%;box-sizing:border-box;border:1px solid #b56b2e;border-radius:5px;background:#fff8e9}.deposit-content button{font:inherit;padding:11px 16px;width:100%;background:#f16816;color:white;border:2px solid #b8420d;border-radius:7px;margin-top:17px;cursor:pointer;font-weight:bold}.deposit-content button:hover{background:#d94b0d}.deposit-content .error{color:#a0180a;font-weight:bold}.deposit-content .notice{background:#fff3d5;padding:13px;border:1px solid #d5883b;border-radius:6px;line-height:1.7}.deposit-content .table-wrap{overflow-x:auto}.deposit-content table{width:100%;border-collapse:collapse;background:#ffbc67}.deposit-content td,.deposit-content th{padding:9px;border-bottom:1px solid #d5883b;text-align:left}.deposit-content small{color:#68432e}.deposit-content a{color:#873309}
+</style></head><body><div class="body_body"><div class="div-12"><img height="12" src="/images/18-1.png" alt=""> Dành cho người chơi trên 18 tuổi. Chơi quá 180 phút mỗi ngày sẽ hại sức khỏe.</div><div class="left_top"></div><div class="bg_top"><div class="right_top"></div></div><div class="body-content"><div class="bg-content2"><h1 class="a"><a href="/index.php"><img height="90" src="/images/logo_sk_he.png" alt="Chú Bé Rồng Online"></a></h1><div class="menu2"><table width="100%" cellspacing="4"><tr class="menu"><td><a href="/index.php">Trang Chủ</a></td><td><a href="/gioi-thieu.php">Giới Thiệu</a></td><td><a href="/forum.php">Diễn Đàn</a></td><td id="selected"><a href="/nap-tien.php">Nạp Tiền</a></td><td><a href="/dang-nhap.php">Đăng Nhập</a></td><td><a href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">Box Zalo</a></td></tr></table></div><div class="bg_top_22"><img src="/images/banner_Summer.png" width="100%" alt="Chú Bé Rồng Online"></div><main class="deposit-content"><h1>Nạp Tiền</h1><p>Số dư chỉ được cộng sau khi thanh toán được xác nhận. Mỗi đơn chuyển khoản cần đúng số tiền và nội dung.</p>
+<?php if ($error): ?><p class="error"><?= payment_h($error) ?></p><?php endif; ?>
+<?php if ($order): ?><div class="notice"><b>Đơn <?= payment_h($order['order_id']) ?></b> — <?= number_format($order['amount'], 0, ',', '.') ?> đ<br>Trạng thái: <?= payment_h($order['status']) ?>
+<?php if ($order['method'] === 'bank' && $order['status'] === 'pending'): ?>
+<?php if ($order['pay_url']): ?><br>Ngân hàng: <?= payment_h($order['bank_code']) ?><br>Số tài khoản: <?= payment_h($order['account_number']) ?><br>Nội dung chuyển khoản: <b><?= payment_h($order['order_id']) ?></b><br><a href="<?= payment_h($order['pay_url']) ?>" target="_blank" rel="noopener">Mở trang thanh toán và mã QR ApiPay</a><br><small>Đơn tự xác nhận khi ApiPay báo tiền vào hợp lệ.</small>
+<?php else: ?><br>Ngân hàng: <?= payment_h(payment_config('BANK_NAME')) ?><br>Số tài khoản: <?= payment_h(payment_config('BANK_ACCOUNT')) ?><br>Chủ tài khoản: <?= payment_h(payment_config('BANK_HOLDER')) ?><br>Nội dung chuyển khoản: <b><?= payment_h($order['order_id']) ?></b><br><small>Đơn sẽ được duyệt sau khi quản trị viên đối chiếu sao kê.</small><?php endif; ?><?php endif; ?></div><?php endif; ?>
+<form method="post"><input type="hidden" name="csrf" value="<?= payment_h($_SESSION['deposit_csrf']) ?>"><label for="amount">Số tiền (đồng)</label><input id="amount" name="amount" type="number" min="10000" max="1000000" step="1000" required><label for="method">Phương thức</label><select id="method" name="method"><option value="momo">MoMo</option><option value="bank">Chuyển khoản ngân hàng</option></select><button type="submit">Tạo đơn nạp</button></form>
+<h2>Đơn gần đây</h2><div class="table-wrap"><table><tr><th>Mã đơn</th><th>Phương thức</th><th>Số tiền</th><th>Trạng thái</th></tr><?php foreach ($history as $item): ?><tr><td><a href="?order=<?= rawurlencode($item['order_id']) ?>"><?= payment_h($item['order_id']) ?></a></td><td><?= payment_h($item['method']) ?></td><td><?= number_format($item['amount'], 0, ',', '.') ?> đ</td><td><?= payment_h($item['status']) ?></td></tr><?php endforeach; ?></table></div></main></div></div></div></body></html>
+
