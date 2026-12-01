@@ -76,7 +76,7 @@ include_once 'connect.php';
                             <a href="/dang-nhap.php">Đăng Nhập</a>
                         </td>
                         <td>
-                                          <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/njvxgh490'); ?>" target="_blank">Box Zalo</a>
+                                          <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/hfaysi616'); ?>" target="_blank">Box Zalo</a>
                         </td>
                     </tr>
                 </table>
@@ -93,11 +93,11 @@ include_once 'connect.php';
 var url;
  function openWinjar() {
         url = window
-                .open(<?php echo json_encode($box_zalo_url ?? 'https://zalo.me/g/njvxgh490'); ?>, "_blank", "width=786, height=786");
+                .open(<?php echo json_encode($box_zalo_url ?? 'https://zalo.me/g/hfaysi616'); ?>, "_blank", "width=786, height=786");
     }
 	function openWinjad() {
         url = window
-                .open(<?php echo json_encode($box_zalo_url ?? 'https://zalo.me/g/njvxgh490'); ?>, "_blank", "width=786, height=786");
+                .open(<?php echo json_encode($box_zalo_url ?? 'https://zalo.me/g/hfaysi616'); ?>, "_blank", "width=786, height=786");
     }
 </script>
 <div id="columns" style="text-align:center; display:flex; justify-content:center; gap:20px; flex-wrap:wrap;">						
@@ -107,7 +107,6 @@ var url;
              alt="CHÚ BÉ RỒNG ONLINE">
     </a>
 </figure>
-	</figure>
 	
 	<!-- <figure>
 		<a href="/tai-game.php" title="CHÚ BÉ RỒNG ONLINE">
@@ -115,33 +114,28 @@ var url;
 		</a> 
 		<figcaption><span style="color:rgb(209, 9, 50);">246</span>
 		<br>
-		<a href="/?c=huong-dan">Hướng dẫn cài</a></figcaption> -->
-	</figure> 
+		<a href="/?c=huong-dan">Hướng dẫn cài</a></figcaption>
+	</figure> -->
 	<figure>
 	  <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Android.apk" title="Tải APK Android">
 		<img height="35" src="/images/play.png" alt="CHÚ BÉ RỒNG ONLINE">
 		</a>
-	  <!-- <figcaption><span style="color:rgb(209, 9, 50);">246</span>  -->
-		<br> <br></figcaption>
+		<br> <br>
 	</figure>
 	
 	<figure>
 	  <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Windows.zip" title="Tải bản Windows ZIP">
 		<img height="35" src="/images/pc.png" alt="CHÚ BÉ RỒNG ONLINE">
 		</a>
-	  <!-- <figcaption><span style="color:rgb(209, 9, 50);">246</span> -->
-		<br> <br></figcaption>
+		<br> <br>
 	</figure>
 	<figure>
-		<a href="/tai-game.php#ios" title="Chưa có bản iOS">
-		<img style="margin-bottom:0px" height="35" src="/images/ip.png" alt="CHÚ BÉ RỒNG ONLINE">
+		<a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-iOS.ipa" title="Tải iOS IPA (cài qua Sideloadly/AltStore)">
+		<img style="margin-bottom:0px" height="35" src="/images/ip.png" alt="Tải bản iOS IPA">
 		</a>
-	  <!-- <figcaption>
-<br> -->
-<!-- <a href="/tai-game.php#ios">Testflight 1</a> <br> <br>
-</figcaption> -->
-	<!-- </figure>
-	<figure>
+		<figcaption><a href="/tai-game.php#ios">Hướng dẫn cài iOS</a></figcaption>
+	</figure>
+	<!-- <figure>
 	  <a href="https://pay.teamobi.com/?game=nr&name=" title="CHÚ BÉ RỒNG ONLINE"><img src="/images/napngoc.png" height="35">
 		</a>
 		<figcaption><span style="color:rgb(209, 9, 50);"><a href="/app/index.php?for=event&do=sms&p=0&sz=15">Báo Lỗi SMS</a></span><br>

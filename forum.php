@@ -167,7 +167,7 @@ $conn->close();
                                             <a href="/dang-nhap.php">Đăng Nhập</a>
                                         </td>
                                         <td>
-                                                    <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/njvxgh490'); ?>" target="_blank">Box Zalo</a>
+                                                    <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/hfaysi616'); ?>" target="_blank">Box Zalo</a>
                                         </td>
                                     </tr>
                                 </table>
@@ -293,11 +293,11 @@ document.querySelectorAll('[data-ranking]').forEach(function (button) {
         </figure>
 
         <figure>
-            <a href="/tai-game.php#ios" title="Chưa có bản iOS">
-                <img style="margin-bottom:0px" height="35" src="/images/ip.png" alt="CHÚ BÉ RỒNG ONLINE">
+            <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-iOS.ipa" title="Tải iOS IPA (cài qua Sideloadly/AltStore)">
+                <img style="margin-bottom:0px" height="35" src="/images/ip.png" alt="Tải bản iOS IPA">
             </a>
             <figcaption>
-                <a href="/tai-game.php#ios">Chưa có iOS</a> <br> <br>
+                <a href="/tai-game.php#ios">IPA 30,7 MB</a> <br> <br>
             </figcaption>
         </figure>
         <figure>

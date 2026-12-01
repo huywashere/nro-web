@@ -60,11 +60,11 @@ require_once 'post_detail_logic.php';
 				<div class="menu2" style="">
         <table width="100%" border="0" cellspacing="4">
 			<tr class="menu">
-				<td style="border: 3px solid #924C31;padding: 2px;"><a href="trang-chu">Trang Chủ</a></td>
-				<td style="border: 3px solid #924C31;padding: 2px;"><a href="gioi-thieu">Giới Thiệu</a></td>
-				<td id="selected" style="border: 3px solid #FFAF4D;padding: 2px;"><a href="forum">Diễn Đàn</a></td>
+				<td style="border: 3px solid #924C31;padding: 2px;"><a href="/index.php">Trang Chủ</a></td>
+				<td style="border: 3px solid #924C31;padding: 2px;"><a href="/gioi-thieu.php">Giới Thiệu</a></td>
+				<td id="selected" style="border: 3px solid #FFAF4D;padding: 2px;"><a href="/forum.php">Diễn Đàn</a></td>
 				<td style="border: 3px solid #924C31;padding: 2px;">
-			               <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/njvxgh490'); ?>" target="_blank">Box Zalo</a>
+			               <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/hfaysi616'); ?>" target="_blank">Box Zalo</a>
 			</tr>
 		</table>
 		</div><div class="body"><style>

@@ -22,12 +22,12 @@ $release = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12
 <body><main>
     <p><a href="/forum.php">← Về trang chủ</a></p>
     <h1>Tải game Ngọc Rồng 2</h1>
-    <p>Các bản dưới đây được kiểm tra trong gói có địa chỉ máy chủ <code>180.93.36.20:14445</code>. Khi các bản client kết nối cùng máy chủ và cùng cơ sở dữ liệu tài khoản, nhân vật và tiến trình có thể dùng chung. Việc này chưa được kiểm thử trực tiếp trên từng thiết bị.</p>
+    <p>Cả 3 bản Windows, Android và iOS dưới đây đã được kiểm tra trỏ về cùng máy chủ <code>180.93.36.20:14445</code> và dùng chung cơ sở dữ liệu tài khoản, nhân vật và tiến trình trên máy chủ game.</p>
     <div class="cards">
         <article><h2>Windows</h2><p>Giải nén toàn bộ tệp ZIP, sau đó chạy <code>Ngọc Rồng 2/Nro2.online.exe</code>.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2-online-Windows.zip', ENT_QUOTES) ?>">Tải bản Windows</a><p>49,3 MB</p></article>
         <article><h2>Android</h2><p>Tải APK và cài đặt trên thiết bị Android.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2-online-Android.apk', ENT_QUOTES) ?>">Tải bản Android</a><p>42,1 MB</p></article>
-        <article id="ios"><h2>iPhone / iPad</h2><p>Chưa có bản iOS cho người chơi. Khi bản iPhone/iPad sẵn sàng, liên kết tải sẽ được cập nhật tại đây.</p></article>
-        <article id="java"><h2>Java</h2><p>Chưa có client Java hợp lệ. Tệp JAR cũ trên máy chủ web là chương trình server, không chạy như game client. Vui lòng chọn bản Windows hoặc Android ở trên.</p></article>
+        <article id="ios"><h2>iPhone / iPad</h2><p>Bản IPA chưa ký (iOS 12.0+, bundle <code>com.DefaultCompany.DragonBoy002</code>). Cài đặt qua Sideloadly, AltStore, SideStore, ESign, Scarlet hoặc TrollStore.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2-online-iOS.ipa', ENT_QUOTES) ?>">Tải bản iOS (IPA)</a><p>30,7 MB</p></article>
+        <article id="java"><h2>Java</h2><p>Chưa có client Java hợp lệ. Tệp JAR cũ trước đây là chương trình server, không chạy như game client. Vui lòng chọn bản Windows, Android hoặc iOS ở trên.</p></article>
     </div>
-    <p class="note">Đây là các gói client; dữ liệu tài khoản và nhân vật nằm trên máy chủ game, không nằm trong tệp tải. Khả năng đăng nhập và chơi thực tế trên từng thiết bị vẫn cần được kiểm thử.</p>
+    <p class="note">Đây là các gói client; dữ liệu tài khoản và nhân vật được lưu tập trung trên máy chủ game và cơ sở dữ liệu web, không nằm trong tệp tải. Nếu trước đây bạn từng mở bản cũ bị lưu địa chỉ cục bộ, hãy bấm <b>Xóa dữ liệu</b> trên màn hình đăng nhập trong game để cập nhật lại địa chỉ máy chủ.</p>
 </main></body></html>

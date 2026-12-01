@@ -44,10 +44,13 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
     $detail = $conn->real_escape_string(json_encode($data, JSON_UNESCAPED_UNICODE));
     $expired = '2030-01-01 00:00:00';
 
-    // 4. Insert trực tiếp
+    // 4. Insert trực tiếp và gửi yêu cầu reload sang máy chủ game
     $sql = "INSERT INTO giftcode (id, code, count_left, detail, expired) VALUES ($newId, '$code', $count_left, '$detail', '$expired')";
 
     if($conn->query($sql)){
+        $reloadTableSql = "CREATE TABLE IF NOT EXISTS giftcode_reload_request (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, loaded_at DATETIME NULL, code_count INT NULL)";
+        $conn->query($reloadTableSql);
+        $conn->query("INSERT INTO giftcode_reload_request () VALUES ()");
         echo json_encode(["status" => "success", "code" => $code]);
     } else {
         echo json_encode(["status" => "error", "msg" => "Lỗi: " . $conn->error]);

@@ -872,22 +872,22 @@ color:#22c55e;
 
 <div class="download-box">
 
-<a class="download-btn windows" href="download/NRO.rar" download>
+<a class="download-btn windows" href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Windows.zip">
     <i class="fa-brands fa-windows"></i>
     Windows
     <i class="fa-solid fa-download"></i>
 </a>
 
-<a class="download-btn android" href="download/NRO.apk" download>
+<a class="download-btn android" href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Android.apk">
     <i class="fa-brands fa-android"></i>
     APK
     <i class="fa-solid fa-download"></i>
 </a>
 
-<a class="download-btn ios" href="https://www.youtube.com/@sourcenrogoc" target="_blank">
+<a class="download-btn ios" href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-iOS.ipa">
     <i class="fa-brands fa-apple"></i>
-    iOS
-    <i class="fa-solid fa-link"></i>
+    iOS (IPA)
+    <i class="fa-solid fa-download"></i>
 </a>
 
 </div>
