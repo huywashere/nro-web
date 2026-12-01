@@ -20,7 +20,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt = $conn->prepare('INSERT INTO deposit_orders (order_id, account_id, method, amount) VALUES (?, ?, ?, ?)');
             $stmt->bind_param('sisi', $orderId, $accountId, $method, $amount); $stmt->execute(); $stmt->close();
             if ($method === 'bank') {
-                if (apipay_enabled()) {
+                $isApipay = apipay_enabled();
+                if ($isApipay) {
                     try {
                         $payment = apipay_create_request($orderId, $amount);
                         $stmt = $conn->prepare('INSERT INTO apipay_requests (order_id, public_id, bank_public_id, bank_code, account_number, pay_url) VALUES (?, ?, ?, ?, ?, ?)');
@@ -33,6 +34,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                         throw $e;
                     }
                 }
+                telegram_notify_new_order($conn, $accountId, $orderId, 'bank', $amount, $isApipay);
                 header('Location: /nap-tien.php?order=' . urlencode($orderId)); exit;
             }
             $base = payment_base_url();
@@ -51,6 +53,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $response = curl_exec($ch); $http = curl_getinfo($ch, CURLINFO_HTTP_CODE); curl_close($ch);
             $result = json_decode((string)$response, true);
             if ($http !== 200 || !is_array($result) || (int)($result['resultCode'] ?? -1) !== 0 || !filter_var($result['payUrl'] ?? '', FILTER_VALIDATE_URL) || !str_starts_with($result['payUrl'], 'https://')) throw new RuntimeException('Không tạo được yêu cầu thanh toán MoMo.');
+            telegram_notify_new_order($conn, $accountId, $orderId, 'momo', $amount, false);
             header('Location: ' . $result['payUrl']); exit;
         } catch (Throwable $e) { error_log('Deposit create error: ' . $e->getMessage()); $error = 'Không thể tạo đơn nạp. Vui lòng thử lại sau.'; }
     }

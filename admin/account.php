@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once "../config.php";
+require_once __DIR__ . "/../payment_lib.php";
 
 // ===== CHECK ADMIN =====
 if(!isset($_SESSION['user'])){
@@ -92,6 +93,15 @@ if(trim($name) !== ""){
     $vnd = $conn->real_escape_string($data['vnd']);
     $tongnap = $conn->real_escape_string($data['tongnap']);
 
+    $oldBalStmt = $conn->prepare("SELECT vnd, tongnap FROM account WHERE id = ? LIMIT 1");
+    $oldBal = null;
+    if ($oldBalStmt) {
+        $oldBalStmt->bind_param("i", $id);
+        $oldBalStmt->execute();
+        $oldBal = $oldBalStmt->get_result()->fetch_assoc();
+        $oldBalStmt->close();
+    }
+
     // Update Account
     $conn->query("
         UPDATE account SET
@@ -104,6 +114,16 @@ if(trim($name) !== ""){
         tongnap='$tongnap'
         WHERE id=$id
     ");
+
+    if ($oldBal && ((int)$oldBal['vnd'] !== (int)$vnd || (int)$oldBal['tongnap'] !== (int)$tongnap) && telegram_enabled()) {
+        $msg = "🛠️ <b>ADMIN CẬP NHẬT SỐ DƯ</b>\n"
+            . "• Tài khoản: <code>" . payment_h((string)$data['username']) . "</code>\n"
+            . "• Số dư VND: <code>" . number_format((int)$oldBal['vnd'], 0, ',', '.') . "</code> → <b>" . number_format((int)$vnd, 0, ',', '.') . "</b>\n"
+            . "• Tổng nạp: <code>" . number_format((int)$oldBal['tongnap'], 0, ',', '.') . "</code> → <b>" . number_format((int)$tongnap, 0, ',', '.') . "</b>\n"
+            . "• Admin: <code>" . payment_h($user) . "</code>\n"
+            . "• Thời gian: <code>" . telegram_now() . "</code>";
+        telegram_send_message($msg);
+    }
 
     // Chỉ cập nhật player đã được game khởi tạo đầy đủ.
     // Không INSERT player tối giản vì sẽ làm các cột dữ liệu nhân vật bị rỗng.

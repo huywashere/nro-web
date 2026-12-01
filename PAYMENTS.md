@@ -29,3 +29,15 @@ Local `127.0.0.1` không nhận được webhook từ ApiPay. Để kiểm tra t
 MoMo chỉ cộng `vnd`/`tongnap` qua IPN có chữ ký hợp lệ. Chuyển khoản ngân hàng cần đối chiếu sao kê rồi mới duyệt. Trình duyệt quay về sau thanh toán không tự cộng tiền. Mỗi đơn chỉ được cộng một lần.
 
 Trước khi bật nạp thật: kiểm tra môi trường thử nghiệm, IPN, đơn trùng, đơn sai số tiền và việc đối chiếu sao kê. Không dùng thông tin ngân hàng hay khóa MoMo giả hoặc của người khác.
+
+## Thông báo nạp tiền qua Telegram
+
+Hệ thống hỗ trợ tự động gửi thông báo về Telegram Bot khi người chơi tạo đơn nạp mới, khi đơn nạp được cộng tiền (ApiPay webhook, MoMo IPN, hoặc Admin duyệt tại `/admin/nap-tien.php`), khi từ chối đơn và khi Admin chỉnh sửa `vnd`/`tongnap` tại `/admin/account.php`.
+
+Đặt các biến môi trường trên máy chủ web (ví dụ trong Apache `SetEnv` tại `nro-env.conf`, không lưu token vào Git):
+
+- `TELEGRAM_BOT_TOKEN` — Token bot tạo từ `@BotFather`
+- `TELEGRAM_CHAT_ID` — ID người nhận hoặc ID nhóm Telegram (có thể nhập nhiều ID ngăn cách bằng dấu phẩy `,`)
+- `TELEGRAM_NOTIFY_PENDING=0` *(tùy chọn)* — đặt `0` nếu chỉ muốn nhận thông báo khi giao dịch thành công, bỏ qua thông báo lúc mới tạo đơn chờ thanh toán.
+
+Sau khi cấu hình, vào `/admin/nap-tien.php` và bấm **Gửi thử Telegram** để xác nhận bot gửi tin thành công.
