@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/config.php';
+require_once __DIR__ . '/game_password.php';
 
 if (empty($_SESSION['login_csrf'])) $_SESSION['login_csrf'] = bin2hex(random_bytes(32));
 $error = '';
@@ -22,13 +23,19 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $stmt->close();
 
         $storedPassword = (string)($account['password'] ?? '');
-        $validPassword = $account && (hash_equals($storedPassword, $password) ||
-            (password_get_info($storedPassword)['algo'] !== null && password_verify($password, $storedPassword)));
+        $validPassword = $account && game_password_verify($password, $storedPassword);
         if (!$validPassword) {
             $error = 'Sai tài khoản hoặc mật khẩu.';
         } elseif ((int)$account['ban'] === 1) {
             $error = 'Tài khoản đã bị khóa.';
         } else {
+            if (!str_starts_with($storedPassword, 'pbkdf2$') && password_get_info($storedPassword)['algo'] === null) {
+                $upgraded = game_password_hash($password);
+                $upgrade = $conn->prepare('UPDATE account SET password=? WHERE id=? AND password=?');
+                $upgrade->bind_param('sis', $upgraded, $account['id'], $storedPassword);
+                $upgrade->execute();
+                $upgrade->close();
+            }
             session_regenerate_id(true);
             $_SESSION['user'] = $account['username'];
             $_SESSION['username'] = $account['username'];

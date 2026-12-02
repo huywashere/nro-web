@@ -1,6 +1,7 @@
 <?php
 session_start();
 include "config.php";
+require_once __DIR__ . '/game_password.php';
 
 header('Content-Type: application/json');
 
@@ -62,7 +63,8 @@ try {
     $stmt = $conn->prepare('INSERT INTO account (username, password, email, token, xsrf_token, newpass, ip_address) VALUES (?, ?, ?, ?, ?, ?, ?)');
     $empty = '';
     $ip = $_SERVER['REMOTE_ADDR'] ?? '';
-    $stmt->bind_param('sssssss', $user, $pass, $empty, $token, $xsrfToken, $empty, $ip);
+    $storedPassword = game_password_hash($pass);
+    $stmt->bind_param('sssssss', $user, $storedPassword, $empty, $token, $xsrfToken, $empty, $ip);
     $stmt->execute();
     $stmt->close();
     echo json_encode(['status' => 'success']);

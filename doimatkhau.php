@@ -4,6 +4,7 @@ header('Content-Type: application/json');
 
 // ===== LOAD CONFIG =====
 require_once __DIR__ . "/config.php";
+require_once __DIR__ . '/game_password.php';
 
 // ===== CHECK CONNECT =====
 if($conn->connect_error){
@@ -54,14 +55,15 @@ if($result->num_rows === 0){
 $row = $result->fetch_assoc();
 
 // ===== CHECK OLD PASSWORD (TEXT) =====
-if(!hash_equals((string)$row['password'], $oldpass)){
+if(!game_password_verify($oldpass, (string)$row['password'])){
     echo json_encode(["status"=>"error","message"=>"Sai mật khẩu cũ"]);
     exit;
 }
 
 // ===== UPDATE PASSWORD (TEXT) =====
 $stmt = $conn->prepare("UPDATE account SET password=? WHERE username=?");
-$stmt->bind_param("ss",$newpass,$username);
+$storedNewPassword = game_password_hash($newpass);
+$stmt->bind_param("ss",$storedNewPassword,$username);
 
 if($stmt->execute()){
     echo json_encode(["status"=>"success","message"=>"Đổi mật khẩu thành công"]);

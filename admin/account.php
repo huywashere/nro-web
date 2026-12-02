@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once "../config.php";
+require_once __DIR__ . '/../game_password.php';
 require_once __DIR__ . "/../payment_lib.php";
 
 // ===== CHECK ADMIN =====
@@ -86,7 +87,12 @@ if(trim($name) !== ""){
 }
 
     // --- Nếu không trùng thì mới thực hiện UPDATE ---
-    $password = $conn->real_escape_string($data['password']);
+    $newPassword = (string)($data['password'] ?? '');
+    if ($newPassword !== '' && (strlen($newPassword) < 6 || strlen($newPassword) > 100)) {
+        echo json_encode(['status'=>'error','message'=>'Mật khẩu mới phải có từ 6 đến 100 ký tự']);
+        exit;
+    }
+    $passwordSql = $newPassword === '' ? '' : "password='" . $conn->real_escape_string(game_password_hash($newPassword)) . "',";
     $ban = $conn->real_escape_string($data['ban']);
     $admin = $conn->real_escape_string($data['admin']);
     $active = $conn->real_escape_string($data['active']);
@@ -106,7 +112,7 @@ if(trim($name) !== ""){
     $conn->query("
         UPDATE account SET
         username='$username',
-        password='$password',
+        $passwordSql
         ban='$ban',
         is_admin='$admin',
         active='$active',
@@ -155,7 +161,6 @@ $list = $conn->query("
 SELECT 
     account.id, 
     account.username, 
-    account.password, 
     account.ban, 
     account.is_admin, 
     account.ip_address, 
@@ -594,7 +599,7 @@ font-size: 1.14em; /* Đây là đoạn tăng 5% */
     <td class="id-cell"><?= $row['id'] ?></td>
     <td><input class="data track" id="pl<?= $row['id'] ?>" value="<?= htmlspecialchars($row['player_name'] ?? '') ?>"></td>
     <td><input class="data track" id="u<?= $row['id'] ?>" value="<?= htmlspecialchars($row['username']) ?>"></td>
-    <td><input class="data track" id="p<?= $row['id'] ?>" value="<?= htmlspecialchars($row['password']) ?>"></td>
+    <td><input class="data track" id="p<?= $row['id'] ?>" type="password" value="" placeholder="Để trống nếu giữ nguyên" autocomplete="new-password"></td>
     <td><input class="data track" id="b<?= $row['id'] ?>" value="<?= $row['ban'] ?>"></td>
     <td><input class="data track" id="a<?= $row['id'] ?>" value="<?= $row['is_admin'] ?>"></td>
     <td class="ip-cell"><?= $row['ip_address'] ?></td>
