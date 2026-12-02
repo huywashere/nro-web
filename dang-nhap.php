@@ -87,7 +87,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .message { margin: 0 0 12px; padding: 11px; border-radius: 8px; background: #ffe6e6; color: #9d1e1e; line-height: 1.4; }
         .register-link { margin: 20px 0 0; }
         .register-link a { color: #873309; font-weight: bold; }
-        .auth-card { max-width: 430px; margin: 10px auto; padding: 22px 25px; background: #fff9ee; border: 2px solid #d47b27; border-radius: 14px; box-shadow: 0 6px 18px #9d490b24; }
+        .auth-card { max-width: 430px; margin: 10px auto; padding: 22px 25px; background: #fff9ee; border: 2px solid #d47b27; border-radius: 14px; box-shadow: 0 6px 18px #9d490b24; overflow: hidden; }
+        .form-cover { margin: -22px -25px 18px; height: 220px; background: #182b56; border-bottom: 2px solid #d47b27; overflow: hidden; }
+        .form-cover img { display: block; width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
         .auth-tabs { display: flex; gap: 6px; margin-bottom: 22px; }
         .auth-tabs button { flex: 1; padding: 11px; border: 1px solid #c76a1c; border-radius: 7px; background: #ffe3bd; color: #813700; font: bold 15px Arial; cursor: pointer; }
         .auth-tabs button[aria-selected="true"] { background: #f45108; color: white; }
@@ -101,7 +103,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         #registerMessage { display: none; }
         #registerMessage.error, #registerMessage.success { display: block; }
         #registerMessage.success { background: #e4f8e7; color: #1c7330; }
-        @media(max-width:480px) { .auth-card { padding: 18px 15px; } }
+        @media(max-width:480px) { .auth-card { padding: 18px 15px; } .form-cover { margin: -18px -15px 16px; height: 175px; } }
     </style>
 </head>
 <body>
@@ -122,6 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     </div>
     <div class="bg_top_22"><img src="/images/banner_Summer.png" width="100%" alt="Chú Bé Rồng Online"></div>
     <main class="login-content"><div class="auth-card">
+        <div class="form-cover"><img src="/images/goku-form-cover.gif" alt="Chú Bé Rồng Online"></div>
         <div class="auth-tabs" role="tablist" aria-label="Tài khoản">
             <button id="loginTab" type="button" role="tab" aria-controls="loginPanel" aria-selected="<?= $activeTab === 'login' ? 'true' : 'false' ?>">Đăng nhập</button>
             <button id="registerTab" type="button" role="tab" aria-controls="registerPanel" aria-selected="<?= $activeTab === 'register' ? 'true' : 'false' ?>">Đăng ký</button>
