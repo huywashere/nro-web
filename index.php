@@ -27,7 +27,8 @@ include_once 'connect.php';
     <link rel="stylesheet" href="/view/static/css/w3.css?v=1.01">
     
     <link rel="stylesheet" href="/view/static/css/styleSheet.css?v=1.1">
-    <link rel="stylesheet" href="/view/static/css/site-fixes.css?v=7">
+    <link rel="stylesheet" href="/view/static/css/site-fixes.css?v=8">
+    <script src="/view/static/js/side-network.js?v=1" defer></script>
     <script src="/view/static/js/animation.js?v7" type="text/javascript"></script>
 </head>
 <body>
@@ -83,6 +84,8 @@ include_once 'connect.php';
             </div>
                             <div class="bg_top_22">
                     <img src="/images/home-banner.png" width="100%" alt="Khung cảnh lễ hội Ngọc Rồng Online">
+                    <img class="home-character home-character-left" src="/images/forum-hero-left.gif" alt="" aria-hidden="true">
+                    <img class="home-character home-character-right" src="/images/forum-hero-right.gif" alt="" aria-hidden="true">
                 </div>
             
         </div>
@@ -299,6 +302,7 @@ var url;
 <script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="09944df4cd4f5d04eb164296-|49" defer></script></body>
 
 </html>
+
 
 
 

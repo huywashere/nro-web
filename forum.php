@@ -43,7 +43,7 @@ $conn->close();
 <a href="/">TRANG CHỦ</a><a href="/gioi-thieu.php">GIỚI THIỆU</a><a class="selected" href="/forum.php" aria-current="page">DIỄN ĐÀN</a><a href="/nap-tien.php">NẠP TIỀN</a><a href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">BOX ZALO</a>
 </nav></header>
 <div class="page">
-<div class="hero"><img src="/images/home-banner.png" alt="Thế giới Chú Bé Rồng"><a href="<?= $is_logged_in ? '#bai-viet' : '/dang-nhap.php' ?>"><?= $is_logged_in ? 'XEM BÀI VIẾT' : 'ĐĂNG NHẬP' ?></a></div>
+<div class="hero"><img src="/images/home-banner.png" alt="Thế giới Chú Bé Rồng"><img class="hero-character left" src="/images/forum-hero-left.gif" alt="" aria-hidden="true"><img class="hero-character right" src="/images/forum-hero-right.gif" alt="" aria-hidden="true"><a href="<?= $is_logged_in ? '#bai-viet' : '/dang-nhap.php' ?>"><?= $is_logged_in ? 'XEM BÀI VIẾT' : 'ĐĂNG NHẬP' ?></a></div>
 <div class="columns"><main id="bai-viet">
 <div class="forum-tabs"><a class="active" href="/forum.php">Diễn Đàn</a><a href="/forum.php?filter=mine">Bài của tôi</a><a href="/forum.php?filter=admin">Bài của Admin</a></div>
 <div class="feed-filters"><a class="<?= $filter==='all'?'active':'' ?>" href="/forum.php">Tất cả bài đăng</a><a class="<?= $filter==='mine'?'active':'' ?>" href="/forum.php?filter=mine">Bài của tôi</a><a class="<?= $filter==='admin'?'active':'' ?>" href="/forum.php?filter=admin">Bài của Admin</a><span>Mới nhất</span></div>
@@ -58,10 +58,11 @@ $conn->close();
 </main><aside>
 <section class="panel"><h3>↪ <?= $is_logged_in ? 'TÀI KHOẢN' : 'ĐĂNG NHẬP HỆ THỐNG' ?></h3>
 <?php if ($is_logged_in): ?><div class="account"><img src="<?= fh($user_avatar) ?>" alt=""><div><strong><?= fh($display_player_name ?: $account_username) ?></strong><small>Số dư: <?= number_format((float)$user_vnd,0,',','.') ?> VND</small></div></div><a class="button coral" href="/nap-tien.php">Nạp tiền</a><a class="button light" href="/admin/logout.php">Đăng xuất</a>
-<?php else: ?><a class="button coral" href="/dang-nhap.php">↪ Đăng nhập</a><div class="button-row"><a class="button light" href="/dang-ky.php">Đăng ký</a><a class="button light" href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">Trợ giúp</a></div><?php endif; ?></section>
+<?php else: ?><a class="button coral" href="/dang-nhap.php">↪ Đăng nhập</a><div class="button-row"><a class="button light" href="/dang-nhap.php?tab=register">Đăng ký</a><a class="button light" href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">Trợ giúp</a></div><?php endif; ?></section>
 <section class="panel"><h3>♧ TẢI GAME ĐA NỀN TẢNG</h3><a class="button dark" href="/tai-game.php#pc">Tải phiên bản PC (Windows)</a><div class="button-row"><a class="button green" href="/tai-game.php#android">Android (APK)</a><a class="button blue" href="/tai-game.php#ios">iPhone (iOS)</a></div><a class="button orange" href="/tai-game.php#java">Java (J2ME)</a></section>
 <section class="panel"><h3>HỆ THỐNG HỖ TRỢ</h3><p>Bạn gặp vấn đề? Hãy liên hệ với đội ngũ quản trị viên.</p><a class="button coral" href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">Chat với Admin</a></section>
 <section class="panel"><h3>BẢNG XẾP HẠNG</h3><div class="button-row"><button data-ranking="sm">Sức mạnh</button><button data-ranking="nap">Top nạp</button><button data-ranking="task">Nhiệm vụ</button></div><div id="ranking-result" aria-live="polite"></div></section>
 </aside></div></div>
 <script>document.querySelectorAll('[data-ranking]').forEach(b=>b.addEventListener('click',async()=>{let box=document.getElementById('ranking-result');box.textContent='Đang tải...';try{let r=await fetch('/forum_rankings.php?type='+encodeURIComponent(b.dataset.ranking));if(!r.ok)throw Error();box.innerHTML=await r.text()}catch(e){box.textContent='Không tải được bảng xếp hạng.'}}));</script>
+<script src="/view/static/js/side-network.js?v=1" defer></script>
 </body></html>

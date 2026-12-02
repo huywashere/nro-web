@@ -5,6 +5,7 @@ require_once __DIR__ . '/config.php';
 if (empty($_SESSION['login_csrf'])) $_SESSION['login_csrf'] = bin2hex(random_bytes(32));
 $error = '';
 $username = '';
+$activeTab = ($_GET['tab'] ?? '') === 'register' ? 'register' : 'login';
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim((string)($_POST['username'] ?? ''));
@@ -51,7 +52,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="/view/static/css/template.css?v=1.10">
     <link rel="stylesheet" href="/view/static/css/site-fixes.css?v=7">
     <style>
-        body { margin: 0; font-family: Arial, sans-serif; color: #4b2817; }
+        body { margin: 0; font-family: Arial, sans-serif; color: #4b2817; background: #182b56 url('/images/account-forum-background.jpg') center center / cover fixed no-repeat; }
         .login-content { background: #ffaf4c; padding: 18px 16px 28px; min-height: 350px; box-sizing: border-box; }
         .login-content h1 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #d5883b; color: #e85213; font-size: 24px; text-align: left; }
         .login-content .intro { margin: 0 0 18px; line-height: 1.5; }
@@ -66,6 +67,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .message { margin: 0 0 12px; padding: 11px; border-radius: 8px; background: #ffe6e6; color: #9d1e1e; line-height: 1.4; }
         .register-link { margin: 20px 0 0; }
         .register-link a { color: #873309; font-weight: bold; }
+        .auth-card { max-width: 430px; margin: 10px auto; padding: 22px 25px; background: #fff9ee; border: 2px solid #d47b27; border-radius: 14px; box-shadow: 0 6px 18px #9d490b24; }
+        .auth-tabs { display: flex; gap: 6px; margin-bottom: 22px; }
+        .auth-tabs button { flex: 1; padding: 11px; border: 1px solid #c76a1c; border-radius: 7px; background: #ffe3bd; color: #813700; font: bold 15px Arial; cursor: pointer; }
+        .auth-tabs button[aria-selected="true"] { background: #f45108; color: white; }
+        .auth-panel[hidden] { display: none; }
+        .auth-card h1 { text-align: center; border: 0; color: #c84d09; }
+        .auth-card .intro { text-align: center; font-size: 13px; }
+        .auth-card input { background: #fff; min-height: 43px; border-color: #d7aa76; }
+        .auth-card .submit-button { border: 0; background: #f45108; }
+        .auth-card .hint { color: #765e4d; font-size: 12px; margin-top: 5px; }
+        .auth-card .message { margin-top: 15px; }
+        #registerMessage { display: none; }
+        #registerMessage.error, #registerMessage.success { display: block; }
+        #registerMessage.success { background: #e4f8e7; color: #1c7330; }
+        @media(max-width:480px) { .auth-card { padding: 18px 15px; } }
     </style>
 </head>
 <body>
@@ -85,7 +101,12 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         </tr></table>
     </div>
     <div class="bg_top_22"><img src="/images/banner_Summer.png" width="100%" alt="Chú Bé Rồng Online"></div>
-    <main class="login-content">
+    <main class="login-content"><div class="auth-card">
+        <div class="auth-tabs" role="tablist" aria-label="Tài khoản">
+            <button id="loginTab" type="button" role="tab" aria-controls="loginPanel" aria-selected="<?= $activeTab === 'login' ? 'true' : 'false' ?>">Đăng nhập</button>
+            <button id="registerTab" type="button" role="tab" aria-controls="registerPanel" aria-selected="<?= $activeTab === 'register' ? 'true' : 'false' ?>">Đăng ký</button>
+        </div>
+        <section id="loginPanel" class="auth-panel" role="tabpanel" aria-labelledby="loginTab" <?= $activeTab === 'register' ? 'hidden' : '' ?>>
             <h1>Đăng Nhập</h1>
             <p class="intro">Đăng nhập để vào diễn đàn hoặc trang quản trị.</p>
             <?php if ($error !== ''): ?><div class="message" role="alert"><?= htmlspecialchars($error, ENT_QUOTES, 'UTF-8') ?></div><?php endif; ?>
@@ -100,8 +121,25 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 </div>
                 <button class="submit-button" type="submit">Đăng Nhập</button>
             </form>
-            <p class="register-link">Chưa có tài khoản? <a href="/dang-ky.php">Đăng ký</a></p>
-    </main>
+            <p class="register-link">Chưa có tài khoản? <a href="/dang-nhap.php?tab=register">Đăng ký</a></p>
+        </section>
+        <section id="registerPanel" class="auth-panel" role="tabpanel" aria-labelledby="registerTab" <?= $activeTab === 'login' ? 'hidden' : '' ?>>
+            <h1>Đăng Ký Tài Khoản</h1>
+            <p class="intro">Tạo tài khoản để tham gia Chú Bé Rồng Online.</p>
+            <form id="registerForm" novalidate>
+                <label for="registerUsername">Tên tài khoản</label>
+                <input id="registerUsername" name="username" type="text" minlength="4" maxlength="12" pattern="[A-Za-z0-9_]{4,12}" autocomplete="username" required>
+                <div class="hint">4–12 ký tự: chữ, số hoặc dấu gạch dưới.</div>
+                <label for="registerPassword">Mật khẩu</label>
+                <div class="password-row"><input id="registerPassword" name="password" type="password" minlength="6" autocomplete="new-password" required><button type="button" class="show-password" id="showRegisterPassword" aria-label="Hiện mật khẩu">Hiện</button></div>
+                <label for="confirmPassword">Nhập lại mật khẩu</label>
+                <input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" required>
+                <button class="submit-button" id="registerSubmit" type="submit">Đăng Ký</button>
+                <div id="registerMessage" class="message" role="status" aria-live="polite"></div>
+            </form>
+            <p class="register-link">Đã có tài khoản? <a href="/dang-nhap.php">Đăng nhập</a></p>
+        </section>
+    </div></main>
 </div></div>
 </div>
 <script>
@@ -112,6 +150,63 @@ document.getElementById('showPassword').addEventListener('click', function () {
     this.textContent = visible ? 'Ẩn' : 'Hiện';
     this.setAttribute('aria-label', visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
 });
+function switchTab(tab, updateUrl = true) {
+    const registering = tab === 'register';
+    document.getElementById('loginPanel').hidden = registering;
+    document.getElementById('registerPanel').hidden = !registering;
+    document.getElementById('loginTab').setAttribute('aria-selected', String(!registering));
+    document.getElementById('registerTab').setAttribute('aria-selected', String(registering));
+    if (updateUrl) history.replaceState(null, '', registering ? '/dang-nhap.php?tab=register' : '/dang-nhap.php');
+}
+document.getElementById('loginTab').addEventListener('click', () => switchTab('login'));
+document.getElementById('registerTab').addEventListener('click', () => switchTab('register'));
+document.querySelectorAll('.register-link a').forEach(link => link.addEventListener('click', event => {
+    event.preventDefault();
+    switchTab(link.href.includes('tab=register') ? 'register' : 'login');
+}));
+const registerForm = document.getElementById('registerForm');
+const registerButton = document.getElementById('registerSubmit');
+const registerMessage = document.getElementById('registerMessage');
+const registerPassword = document.getElementById('registerPassword');
+const confirmPassword = document.getElementById('confirmPassword');
+document.getElementById('showRegisterPassword').addEventListener('click', function () {
+    const visible = registerPassword.type === 'password';
+    registerPassword.type = confirmPassword.type = visible ? 'text' : 'password';
+    this.textContent = visible ? 'Ẩn' : 'Hiện';
+    this.setAttribute('aria-label', visible ? 'Ẩn mật khẩu' : 'Hiện mật khẩu');
+});
+function registrationMessage(text, kind) {
+    registerMessage.textContent = text;
+    registerMessage.className = 'message ' + kind;
+}
+registerForm.addEventListener('submit', async function (event) {
+    event.preventDefault();
+    const name = document.getElementById('registerUsername').value.trim();
+    if (!/^[A-Za-z0-9_]{4,12}$/.test(name)) return registrationMessage('Tên tài khoản cần 4–12 ký tự, chỉ gồm chữ, số hoặc dấu gạch dưới.', 'error');
+    if (registerPassword.value.length < 6) return registrationMessage('Mật khẩu cần ít nhất 6 ký tự.', 'error');
+    if (registerPassword.value !== confirmPassword.value) return registrationMessage('Hai mật khẩu không khớp.', 'error');
+    registerButton.disabled = true;
+    registerButton.textContent = 'Đang đăng ký...';
+    try {
+        const data = new FormData();
+        data.set('username', name);
+        data.set('password', registerPassword.value);
+        data.set('token', btoa(navigator.userAgent + '|' + Date.now()));
+        data.set('fp', btoa(navigator.userAgent + screen.width + screen.height + navigator.language));
+        const response = await fetch('/dangky.php', {method:'POST', body:data});
+        const result = await response.json();
+        if (result.status === 'success') {
+            registerForm.reset();
+            registrationMessage('Đăng ký thành công! Chuyển sang tab đăng nhập để tiếp tục.', 'success');
+        } else registrationMessage(result.message || 'Đăng ký thất bại. Vui lòng thử lại.', 'error');
+    } catch (error) {
+        registrationMessage('Không kết nối được máy chủ. Vui lòng thử lại.', 'error');
+    } finally {
+        registerButton.disabled = false;
+        registerButton.textContent = 'Đăng Ký';
+    }
+});
 </script>
+<script src="/view/static/js/side-network.js?v=1" defer></script>
 </body>
 </html>
