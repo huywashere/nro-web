@@ -30,6 +30,7 @@ require_once 'post_detail_logic.php';
 		<link rel="stylesheet" href="app/view/css/w3.css">           
         <link rel="stylesheet" href="/view/static/css/template.css?v=1.10">        		
          <link rel="stylesheet" type="text/css" href="https://forum.ngocrongonline.com/app/css/eff.css" />
+        <link rel="stylesheet" href="/view/static/css/site-background.css?v=1" />
     </head>
     <body>
     <div class="snowEffect">

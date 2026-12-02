@@ -283,6 +283,7 @@ function openTab(id){
     document.getElementById(id).classList.add('active');
 }
 </script>
+<link rel="stylesheet" href="/view/static/css/site-background.css?v=1">
 </head>
 
 <body>

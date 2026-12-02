@@ -25,6 +25,7 @@
     
     <link rel="stylesheet" href="/view/static/css/styleSheet.css?v=1.1">
     <link rel="stylesheet" href="/view/static/css/site-fixes.css?v=7">
+    <link rel="stylesheet" href="/view/static/css/site-background.css?v=1">
 <!--     <script src="https://www.google.com/recaptcha/api.js?render=<br />
 <b>Warning</b>:  Undefined array key "SiteKey" in <b>C:\xampp\htdocs\Controllers\Header.php</b> on line <b>40</b><br />
 "></script> -->

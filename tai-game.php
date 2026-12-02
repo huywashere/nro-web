@@ -18,8 +18,9 @@ $release = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12
         .note { background: #fff0d4; padding: 12px; border-radius: 8px; }
         code { overflow-wrap: anywhere; }
     </style>
+    <link rel="stylesheet" href="/view/static/css/site-background.css?v=1">
 </head>
-<body><main>
+<body class="download-page"><main>
     <p><a href="/forum.php">← Về trang chủ</a></p>
     <h1>Tải game Ngọc Rồng 2</h1>
     <p>Cả 3 bản Windows, Android và iOS dưới đây đã được đồng bộ trỏ về cùng một máy chủ game chính thức và dùng chung cơ sở dữ liệu tài khoản, nhân vật và tiến trình.</p>

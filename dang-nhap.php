@@ -122,6 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <button class="submit-button" type="submit">Đăng Nhập</button>
             </form>
             <p class="register-link">Chưa có tài khoản? <a href="/dang-nhap.php?tab=register">Đăng ký</a></p>
+            <p class="register-link"><a href="/quen-mat-khau.php">Quên mật khẩu?</a></p>
         </section>
         <section id="registerPanel" class="auth-panel" role="tabpanel" aria-labelledby="registerTab" <?= $activeTab === 'login' ? 'hidden' : '' ?>>
             <h1>Đăng Ký Tài Khoản</h1>

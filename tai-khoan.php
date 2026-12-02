@@ -832,6 +832,7 @@ color:#22c55e;
 }
 
 </style>
+<link rel="stylesheet" href="/view/static/css/site-background.css?v=1">
 </head>
 
 <body>

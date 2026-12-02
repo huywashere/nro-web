@@ -257,6 +257,7 @@ document.addEventListener('DOMContentLoaded', () => {
     if (tab === 'nap') openTab('nap', 'bg-nap');
 });
 </script>
+<link rel="stylesheet" href="/view/static/css/site-background.css?v=1">
 </head>
 
 <body>

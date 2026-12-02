@@ -1,0 +1,17 @@
+body {
+    background-color: #182b56 !important;
+    background-image: url('/images/account-forum-background.jpg') !important;
+    background-position: center center !important;
+    background-size: cover !important;
+    background-attachment: fixed !important;
+    background-repeat: no-repeat !important;
+}
+body.download-page main {
+    background: #fff7e8;
+    border-radius: 14px;
+    box-shadow: 0 12px 35px #09142966;
+}
+@media(max-width: 700px) {
+    body { background-attachment: scroll !important; }
+    body.download-page main { margin: 12px; }
+}
