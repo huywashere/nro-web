@@ -4,7 +4,8 @@ require_once __DIR__ . '/payment_lib.php';
 if (empty($_SESSION['password_reset_csrf'])) $_SESSION['password_reset_csrf'] = bin2hex(random_bytes(32));
 function reset_h($value) { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 $error = '';
-$ticket = '';
+$ticket = (string)($_SESSION['password_reset_ticket'] ?? '');
+unset($_SESSION['password_reset_ticket']);
 $username = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim((string)($_POST['username'] ?? ''));
@@ -38,6 +39,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         if ($error === '') {
             $_SESSION['password_reset_last'] = time();
             $_SESSION['password_reset_csrf'] = bin2hex(random_bytes(32));
+            $_SESSION['password_reset_ticket'] = $ticket;
+            header('Location: /quen-mat-khau.php', true, 303);
+            exit;
         }
     }
 }
