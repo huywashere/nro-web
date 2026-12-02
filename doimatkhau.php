@@ -17,19 +17,21 @@ $newpass  = trim($_POST['newpass'] ?? '');
 $captcha  = trim($_POST['captcha'] ?? '');
 
 // ===== CHECK CAPTCHA =====
-if(!isset($_SESSION['captcha']) || strtolower($captcha) !== strtolower($_SESSION['captcha'])){
+$sessionCaptcha = (string)($_SESSION['captcha'] ?? '');
+unset($_SESSION['captcha']);
+if($sessionCaptcha === '' || !hash_equals(strtolower($sessionCaptcha), strtolower($captcha))){
     echo json_encode(["status"=>"error","message"=>"Sai captcha"]);
     exit;
 }
 
 // ===== VALIDATE =====
-if(strlen($username) < 4){
+if(strlen($username) < 4 || strlen($username) > 20){
     echo json_encode(["status"=>"error","message"=>"Tên tài khoản không hợp lệ"]);
     exit;
 }
 
-if(strlen($newpass) < 6){
-    echo json_encode(["status"=>"error","message"=>"Mật khẩu mới phải >= 6 ký tự"]);
+if(strlen($newpass) < 6 || strlen($newpass) > 100){
+    echo json_encode(["status"=>"error","message"=>"Mật khẩu mới phải từ 6 đến 100 ký tự"]);
     exit;
 }
 
@@ -52,7 +54,7 @@ if($result->num_rows === 0){
 $row = $result->fetch_assoc();
 
 // ===== CHECK OLD PASSWORD (TEXT) =====
-if($row['password'] !== $oldpass){
+if(!hash_equals((string)$row['password'], $oldpass)){
     echo json_encode(["status"=>"error","message"=>"Sai mật khẩu cũ"]);
     exit;
 }

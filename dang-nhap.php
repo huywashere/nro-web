@@ -161,7 +161,7 @@ function switchTab(tab, updateUrl = true) {
 }
 document.getElementById('loginTab').addEventListener('click', () => switchTab('login'));
 document.getElementById('registerTab').addEventListener('click', () => switchTab('register'));
-document.querySelectorAll('.register-link a').forEach(link => link.addEventListener('click', event => {
+document.querySelectorAll('.register-link a[href^="/dang-nhap.php"]').forEach(link => link.addEventListener('click', event => {
     event.preventDefault();
     switchTab(link.href.includes('tab=register') ? 'register' : 'login');
 }));

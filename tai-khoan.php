@@ -873,9 +873,9 @@ color:#22c55e;
 
 <div class="download-box">
 
-<a class="download-btn windows" href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Windows.zip">
+<a class="download-btn windows" href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2Launcher.exe">
     <i class="fa-brands fa-windows"></i>
-    Windows
+    Launcher PC
     <i class="fa-solid fa-download"></i>
 </a>
 
