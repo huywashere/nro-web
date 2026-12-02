@@ -57,7 +57,7 @@ $conn->close();
 .post-del-btn:hover{text-decoration:underline}
 .forum-actions{display:flex;gap:10px;flex-wrap:wrap;margin:10px 0 14px}
 .forum-actions .button{flex:1;min-width:190px;margin:0;text-align:center}
-.forum-fb-box{margin-top:16px;padding:16px;border-radius:10px;background:#ffd1a2;border:2px solid #e88322;color:#4b2817}
+.forum-fb-box{margin-top:16px;padding:16px;border-radius:10px;background:#ffd1a2;border:2px solid #e88322;color:#4b2817;scroll-margin-top:70px}
 .forum-fb-box h3{margin:0 0 6px;color:#743400;font-size:16px;border-bottom:1px solid #d5883b;padding-bottom:6px}
 .forum-fb-box .fb-intro{margin:0 0 12px;font-size:13px;line-height:1.45}
 .forum-fb-kinds{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-bottom:10px}
@@ -65,8 +65,10 @@ $conn->close();
 .forum-fb-kind input{width:auto;margin:0}
 .forum-fb-row{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:10px}
 .forum-fb-field{margin-bottom:10px}
+.forum-fb-row .forum-fb-field{margin-bottom:0}
 .forum-fb-field label{display:block;font-weight:bold;font-size:12px;margin-bottom:4px;color:#4b2817}
 .forum-fb-field input,.forum-fb-field select,.forum-fb-field textarea{box-sizing:border-box;width:100%;padding:8px 10px;border:1px solid #c6762c;border-radius:6px;background:#fff9f0;font:inherit;font-size:13px;color:#3d210f}
+.forum-fb-field input,.forum-fb-field select{height:36px}
 .forum-fb-field textarea{min-height:92px;resize:vertical}
 .forum-fb-submit{width:100%;margin:4px 0 0;padding:10px 14px;border:0;border-radius:7px;background:#e85213;color:#fff;font:inherit;font-weight:bold;font-size:13px;cursor:pointer}
 .forum-fb-submit:hover{background:#cf440a}
