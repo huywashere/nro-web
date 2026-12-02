@@ -24,9 +24,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 if ($isApipay) {
                     try {
                         $payment = apipay_create_request($orderId, $amount);
-                        $stmt = $conn->prepare('INSERT INTO apipay_requests (order_id, public_id, bank_public_id, bank_code, account_number, pay_url) VALUES (?, ?, ?, ?, ?, ?)');
+                        $expiresAt = isset($payment['expiresAt']) ? strtotime((string)$payment['expiresAt']) : false;
+                        if ($expiresAt === false || $expiresAt <= time()) throw new RuntimeException('ApiPay không cung cấp thời hạn QR hợp lệ.');
+                        $stmt = $conn->prepare('INSERT INTO apipay_requests (order_id, public_id, bank_public_id, bank_code, account_number, pay_url, expires_at_unix) VALUES (?, ?, ?, ?, ?, ?, ?)');
                         $bankId = payment_config('APIPAY_BANK_PUBLIC_ID');
-                        $stmt->bind_param('ssssss', $orderId, $payment['publicId'], $bankId, $payment['bankCode'], $payment['accountNumber'], $payment['payUrl']);
+                        $stmt->bind_param('ssssssi', $orderId, $payment['publicId'], $bankId, $payment['bankCode'], $payment['accountNumber'], $payment['payUrl'], $expiresAt);
                         $stmt->execute(); $stmt->close();
                     } catch (Throwable $e) {
                         $stmt = $conn->prepare("UPDATE deposit_orders SET status='rejected' WHERE order_id=? AND status='pending'");
@@ -61,11 +63,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $order = null;
 if (isset($_GET['order'])) {
     $id = (string)$_GET['order'];
-    $stmt = $conn->prepare('SELECT d.order_id, d.method, d.amount, d.status, a.vnd, r.bank_code, r.account_number, r.pay_url, r.public_id FROM deposit_orders d JOIN account a ON a.id=d.account_id LEFT JOIN apipay_requests r ON r.order_id=d.order_id WHERE d.order_id=? AND d.account_id=?');
+    $stmt = $conn->prepare('SELECT d.order_id, d.method, d.amount, d.status, d.webhook_received_at, a.vnd, r.bank_code, r.account_number, r.pay_url, r.public_id, r.expires_at_unix FROM deposit_orders d JOIN account a ON a.id=d.account_id LEFT JOIN apipay_requests r ON r.order_id=d.order_id WHERE d.order_id=? AND d.account_id=?');
     $stmt->bind_param('si', $id, $accountId); $stmt->execute(); $order = $stmt->get_result()->fetch_assoc(); $stmt->close();
 }
 $qrUrl = null;
-if ($order && $order['method'] === 'bank' && $order['status'] === 'pending' && !empty($order['pay_url']) && preg_match('/\A[A-Za-z0-9_-]{1,100}\z/D', (string)($order['public_id'] ?? ''))) {
+$qrExpiry = $order && !empty($order['expires_at_unix']) ? (int)$order['expires_at_unix'] : null;
+$qrExpired = $qrExpiry !== null && $qrExpiry <= time();
+if ($order && $order['method'] === 'bank' && $order['status'] === 'pending' && !$qrExpired && !empty($order['pay_url']) && preg_match('/\A[A-Za-z0-9_-]{1,100}\z/D', (string)($order['public_id'] ?? ''))) {
     $qrUrl = 'https://app.apipay.vn/v1/payment-requests/' . rawurlencode($order['public_id']) . '/qr-image';
 }
 $stmt = $conn->prepare('SELECT order_id, method, amount, status, created_at FROM deposit_orders WHERE account_id=? ORDER BY id DESC LIMIT 20');
@@ -78,14 +82,26 @@ $stmt->bind_param('i', $accountId); $stmt->execute(); $history = $stmt->get_resu
 </style></head><body><div class="body_body"><div class="div-12"><img height="12" src="/images/18-1.png" alt=""> Dành cho người chơi trên 18 tuổi. Chơi quá 180 phút mỗi ngày sẽ hại sức khỏe.</div><div class="left_top"></div><div class="bg_top"><div class="right_top"></div></div><div class="body-content"><div class="bg-content2"><h1 class="a"><a href="/index.php"><img height="90" src="/images/logo_sk_he.png" alt="Chú Bé Rồng Online"></a></h1><div class="menu2"><table width="100%" cellspacing="4"><tr class="menu"><td><a href="/index.php">Trang Chủ</a></td><td><a href="/gioi-thieu.php">Giới Thiệu</a></td><td><a href="/forum.php">Diễn Đàn</a></td><td id="selected"><a href="/nap-tien.php">Nạp Tiền</a></td><td><a href="/dang-nhap.php">Đăng Nhập</a></td><td><a href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">Box Zalo</a></td></tr></table></div><div class="bg_top_22"><img src="/images/banner_Summer.png" width="100%" alt="Chú Bé Rồng Online"></div><main class="deposit-content"><h1>Nạp Tiền</h1><p>Số dư chỉ được cộng sau khi thanh toán được xác nhận. Mỗi đơn chuyển khoản cần đúng số tiền và nội dung.</p>
 <?php if ($error): ?><p class="error"><?= payment_h($error) ?></p><?php endif; ?>
 <?php if ($order): ?><div class="notice"><b>Đơn <?= payment_h($order['order_id']) ?></b> — <?= number_format($order['amount'], 0, ',', '.') ?> đ<br>Trạng thái: <?= payment_h($order['status']) ?>
+<?php if ($order['method'] === 'bank' && $order['pay_url']): ?><br>Webhook ApiPay: <?= $order['webhook_received_at'] ? 'Đã nhận' : 'Chưa nhận' ?><?php if ($qrExpiry): ?><br>QR hết hạn lúc: <?= payment_h((new DateTimeImmutable('@' . $qrExpiry))->setTimezone(new DateTimeZone('Asia/Ho_Chi_Minh'))->format('d/m/Y H:i:s')) ?> (giờ Việt Nam)<?php if ($order['status'] === 'pending'): ?> — <span id="qr-countdown" data-expires-at="<?= $qrExpiry ?>"><?= $qrExpired ? 'Đã hết hạn' : 'Đang tính thời gian còn lại' ?></span><?php endif; ?><?php endif; ?><?php endif; ?>
 <?php if ($order['status'] === 'paid'): ?><br><strong>Đã cộng <?= number_format($order['amount'], 0, ',', '.') ?> đ. Số dư hiện tại: <?= number_format($order['vnd'], 0, ',', '.') ?> đ.</strong><?php endif; ?>
 <?php if ($order['method'] === 'bank' && $order['status'] === 'pending'): ?>
-<?php if ($order['pay_url']): ?><br>Ngân hàng: <?= payment_h($order['bank_code']) ?><br>Số tài khoản: <?= payment_h($order['account_number']) ?><br>Nội dung chuyển khoản: <b><?= payment_h($order['order_id']) ?></b><?php if ($qrUrl): ?><div class="payment-qr"><strong>Quét mã QR bằng ứng dụng ngân hàng</strong><img src="<?= payment_h($qrUrl) ?>" alt="Mã QR chuyển khoản cho đơn <?= payment_h($order['order_id']) ?>" referrerpolicy="no-referrer"></div><?php endif; ?><a href="<?= payment_h($order['pay_url']) ?>" target="_blank" rel="noopener">Mở trang thanh toán ApiPay</a><br><small>Đơn tự xác nhận khi ApiPay báo tiền vào hợp lệ.</small>
+<?php if ($order['pay_url']): ?><?php if ($qrExpired): ?><br><strong>Mã QR đã hết hạn. Vui lòng tạo đơn mới và không chuyển tiền theo mã này.</strong><?php else: ?><div id="qr-payment-details"><br>Ngân hàng: <?= payment_h($order['bank_code']) ?><br>Số tài khoản: <?= payment_h($order['account_number']) ?><br>Nội dung chuyển khoản: <b><?= payment_h($order['order_id']) ?></b><?php if ($qrUrl): ?><div class="payment-qr"><strong>Quét mã QR bằng ứng dụng ngân hàng</strong><img src="<?= payment_h($qrUrl) ?>" alt="Mã QR chuyển khoản cho đơn <?= payment_h($order['order_id']) ?>" referrerpolicy="no-referrer"></div><?php endif; ?><a href="<?= payment_h($order['pay_url']) ?>" target="_blank" rel="noopener">Mở trang thanh toán ApiPay</a><br><small>Đơn tự xác nhận khi ApiPay báo tiền vào hợp lệ.</small></div><?php endif; ?>
 <?php else: ?><br>Ngân hàng: <?= payment_h(payment_config('BANK_NAME')) ?><br>Số tài khoản: <?= payment_h(payment_config('BANK_ACCOUNT')) ?><br>Chủ tài khoản: <?= payment_h(payment_config('BANK_HOLDER')) ?><br>Nội dung chuyển khoản: <b><?= payment_h($order['order_id']) ?></b><br><small>Đơn sẽ được duyệt sau khi quản trị viên đối chiếu sao kê.</small><?php endif; ?><?php endif; ?></div><?php endif; ?>
 <?php if ($order && $order['status'] === 'pending'): ?><p id="payment-live-status" role="status" aria-live="polite">Đang chờ xác nhận thanh toán. Trang sẽ tự cập nhật khi đơn hoàn tất.</p><script>
 (() => {
     const orderId = <?= json_encode($order['order_id'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
     const statusText = document.getElementById('payment-live-status');
+    const countdown = document.getElementById('qr-countdown');
+    function updateCountdown() {
+        if (!countdown) return;
+        const remaining = Number(countdown.dataset.expiresAt) - Math.floor(Date.now() / 1000);
+        if (remaining <= 0) { countdown.textContent = 'Đã hết hạn'; document.getElementById('qr-payment-details')?.remove(); return; }
+        const days = Math.floor(remaining / 86400);
+        const hours = Math.floor((remaining % 86400) / 3600);
+        const minutes = Math.floor((remaining % 3600) / 60);
+        countdown.textContent = 'Còn ' + (days ? days + ' ngày ' : '') + hours + ' giờ ' + minutes + ' phút';
+    }
+    updateCountdown(); setInterval(updateCountdown, 30000);
     let stopped = false;
     async function checkPayment() {
         if (stopped) return;

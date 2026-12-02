@@ -32,5 +32,7 @@ if (!$order || $order['method'] !== 'bank' || (string)$order['amount'] !== $amou
 }
 try {
     payment_credit($conn, $orderId, 'APIPAY:' . $transactionId);
+    $stmt = $conn->prepare('UPDATE deposit_orders SET webhook_received_at=COALESCE(webhook_received_at, NOW()) WHERE order_id=?');
+    $stmt->bind_param('s', $orderId); $stmt->execute(); $stmt->close();
     http_response_code(200);
 } catch (Throwable $e) { error_log('ApiPay webhook error: ' . $e->getMessage()); http_response_code(500); }
