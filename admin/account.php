@@ -3,39 +3,25 @@ session_start();
 require_once "../config.php";
 require_once __DIR__ . '/../game_password.php';
 require_once __DIR__ . "/../payment_lib.php";
+require_once __DIR__ . '/../security_lib.php';
 
 // ===== CHECK ADMIN =====
-if(!isset($_SESSION['user'])){
-    header("Location: /admin/panel.php");
-    exit;
-}
-
-$user = $_SESSION['user'];
-$userEsc = $conn->real_escape_string($user);
-
-$q = $conn->query("SELECT is_admin FROM account WHERE username='$userEsc'");
-$check = $q->fetch_assoc();
-
-if(!$check || $check['is_admin'] != 1){
-    echo "Không có quyền!";
-    exit;
-}
+$user = security_require_admin($conn);
+$accountCsrf = security_csrf_token('admin_account_csrf');
 
 // ===== HANDLE SAVE =====
 if($_SERVER['REQUEST_METHOD'] === 'POST'){
-    $data = json_decode(file_get_contents("php://input"), true);
+    $data = security_require_admin_json_post($conn, 'admin_account_csrf');
 
-    if(!$data){
-        echo json_encode(["status"=>"error"]);
-        exit;
-    }
-// Tìm đoạn handle action delete và thay bằng:
 if(isset($data['action']) && $data['action'] === 'delete'){
-    $delId = (int)$data['id'];
+    $delId = (int)($data['id'] ?? 0);
 
     // Kiểm tra tồn tại và quyền Admin
-    $q = $conn->query("SELECT is_admin FROM account WHERE id = $delId");
-    $accData = $q->fetch_assoc();
+    $q = $conn->prepare("SELECT is_admin FROM account WHERE id = ? LIMIT 1");
+    $q->bind_param("i", $delId);
+    $q->execute();
+    $accData = $q->get_result()->fetch_assoc();
+    $q->close();
 
     if(!$accData) {
         echo json_encode(["status" => "error", "message" => "Tài khoản không tồn tại!"]);
@@ -48,8 +34,15 @@ if(isset($data['action']) && $data['action'] === 'delete'){
     }
 
     // Thực hiện xóa
-    $conn->query("DELETE FROM player WHERE account_id = $delId");
-    $conn->query("DELETE FROM account WHERE id = $delId");
+    $delPlayer = $conn->prepare("DELETE FROM player WHERE account_id = ?");
+    $delPlayer->bind_param("i", $delId);
+    $delPlayer->execute();
+    $delPlayer->close();
+
+    $delAcc = $conn->prepare("DELETE FROM account WHERE id = ?");
+    $delAcc->bind_param("i", $delId);
+    $delAcc->execute();
+    $delAcc->close();
 
     // TRẢ VỀ JSON CÓ MESSAGE
     echo json_encode([
@@ -59,28 +52,33 @@ if(isset($data['action']) && $data['action'] === 'delete'){
     exit;
 }
     
-    $id = (int)$data['id'];
-    $username = $conn->real_escape_string($data['username']);
-    $name = $conn->real_escape_string($data['player_name']);
+    $id = (int)($data['id'] ?? 0);
+    $username = trim((string)($data['username'] ?? ''));
+    $name = trim((string)($data['player_name'] ?? ''));
 
     // 1. Kiểm tra trùng USERNAME (trừ ID hiện tại)
-    $checkUser = $conn->query("SELECT id FROM account WHERE username='$username' AND id != $id");
-    if($checkUser && $checkUser->num_rows > 0){
-        echo json_encode(["status" => "error", "message" => "Tài khoản <b>'$username'</b> đã có người sử dụng!"]);
+    $checkUser = $conn->prepare("SELECT id FROM account WHERE username = ? AND id != ?");
+    $checkUser->bind_param("si", $username, $id);
+    $checkUser->execute();
+    $dupUser = $checkUser->get_result()->num_rows > 0;
+    $checkUser->close();
+    if($dupUser){
+        echo json_encode(["status" => "error", "message" => "Tài khoản <b>'" . htmlspecialchars($username, ENT_QUOTES, 'UTF-8') . "'</b> đã có người sử dụng!"]);
         exit;
     }
 
     // 2. Kiểm tra trùng TÊN NHÂN VẬT (trừ account_id hiện tại)
-if(trim($name) !== ""){
-    $checkPlayerName = $conn->query("
-        SELECT id FROM player 
-        WHERE name='$name' AND account_id != $id
-    ");
+if($name !== ""){
+    $checkPlayerName = $conn->prepare("SELECT id FROM player WHERE name = ? AND account_id != ?");
+    $checkPlayerName->bind_param("si", $name, $id);
+    $checkPlayerName->execute();
+    $dupPlayer = $checkPlayerName->get_result()->num_rows > 0;
+    $checkPlayerName->close();
 
-    if($checkPlayerName && $checkPlayerName->num_rows > 0){
+    if($dupPlayer){
         echo json_encode([
             "status" => "error",
-            "message" => "Tên nhân vật <b>'$name'</b> đã tồn tại!"
+            "message" => "Tên nhân vật <b>'" . htmlspecialchars($name, ENT_QUOTES, 'UTF-8') . "'</b> đã tồn tại!"
         ]);
         exit;
     }
@@ -92,12 +90,11 @@ if(trim($name) !== ""){
         echo json_encode(['status'=>'error','message'=>'Mật khẩu mới phải có từ 6 đến 100 ký tự']);
         exit;
     }
-    $passwordSql = $newPassword === '' ? '' : "password='" . $conn->real_escape_string(game_password_hash($newPassword)) . "',";
-    $ban = $conn->real_escape_string($data['ban']);
-    $admin = $conn->real_escape_string($data['admin']);
-    $active = $conn->real_escape_string($data['active']);
-    $vnd = $conn->real_escape_string($data['vnd']);
-    $tongnap = $conn->real_escape_string($data['tongnap']);
+    $ban = (int)($data['ban'] ?? 0);
+    $admin = (int)($data['admin'] ?? 0);
+    $active = (int)($data['active'] ?? 0);
+    $vnd = (int)($data['vnd'] ?? 0);
+    $tongnap = (int)($data['tongnap'] ?? 0);
 
     $oldBalStmt = $conn->prepare("SELECT vnd, tongnap FROM account WHERE id = ? LIMIT 1");
     $oldBal = null;
@@ -109,23 +106,22 @@ if(trim($name) !== ""){
     }
 
     // Update Account
-    $conn->query("
-        UPDATE account SET
-        username='$username',
-        $passwordSql
-        ban='$ban',
-        is_admin='$admin',
-        active='$active',
-        vnd='$vnd',
-        tongnap='$tongnap'
-        WHERE id=$id
-    ");
+    if ($newPassword === '') {
+        $up = $conn->prepare("UPDATE account SET username=?, ban=?, is_admin=?, active=?, vnd=?, tongnap=? WHERE id=?");
+        $up->bind_param("siiiiii", $username, $ban, $admin, $active, $vnd, $tongnap, $id);
+    } else {
+        $hashed = game_password_hash($newPassword);
+        $up = $conn->prepare("UPDATE account SET username=?, password=?, ban=?, is_admin=?, active=?, vnd=?, tongnap=? WHERE id=?");
+        $up->bind_param("ssiiiiii", $username, $hashed, $ban, $admin, $active, $vnd, $tongnap, $id);
+    }
+    $up->execute();
+    $up->close();
 
-    if ($oldBal && ((int)$oldBal['vnd'] !== (int)$vnd || (int)$oldBal['tongnap'] !== (int)$tongnap) && telegram_enabled()) {
+    if ($oldBal && ((int)$oldBal['vnd'] !== $vnd || (int)$oldBal['tongnap'] !== $tongnap) && telegram_enabled()) {
         $msg = "🛠️ <b>ADMIN CẬP NHẬT SỐ DƯ</b>\n"
-            . "• Tài khoản: <code>" . payment_h((string)$data['username']) . "</code>\n"
-            . "• Số dư VND: <code>" . number_format((int)$oldBal['vnd'], 0, ',', '.') . "</code> → <b>" . number_format((int)$vnd, 0, ',', '.') . "</b>\n"
-            . "• Tổng nạp: <code>" . number_format((int)$oldBal['tongnap'], 0, ',', '.') . "</code> → <b>" . number_format((int)$tongnap, 0, ',', '.') . "</b>\n"
+            . "• Tài khoản: <code>" . payment_h($username) . "</code>\n"
+            . "• Số dư VND: <code>" . number_format((int)$oldBal['vnd'], 0, ',', '.') . "</code> → <b>" . number_format($vnd, 0, ',', '.') . "</b>\n"
+            . "• Tổng nạp: <code>" . number_format((int)$oldBal['tongnap'], 0, ',', '.') . "</code> → <b>" . number_format($tongnap, 0, ',', '.') . "</b>\n"
             . "• Admin: <code>" . payment_h($user) . "</code>\n"
             . "• Thời gian: <code>" . telegram_now() . "</code>";
         telegram_send_message($msg);
@@ -133,9 +129,16 @@ if(trim($name) !== ""){
 
     // Chỉ cập nhật player đã được game khởi tạo đầy đủ.
     // Không INSERT player tối giản vì sẽ làm các cột dữ liệu nhân vật bị rỗng.
-    $checkPlayer = $conn->query("SELECT id FROM player WHERE account_id=$id");
-    if($checkPlayer && $checkPlayer->num_rows > 0){
-        $conn->query("UPDATE player SET name='$name' WHERE account_id=$id");
+    $checkPlayer = $conn->prepare("SELECT id FROM player WHERE account_id = ? LIMIT 1");
+    $checkPlayer->bind_param("i", $id);
+    $checkPlayer->execute();
+    $hasPlayer = $checkPlayer->get_result()->num_rows > 0;
+    $checkPlayer->close();
+    if($hasPlayer){
+        $upPlayer = $conn->prepare("UPDATE player SET name = ? WHERE account_id = ?");
+        $upPlayer->bind_param("si", $name, $id);
+        $upPlayer->execute();
+        $upPlayer->close();
     }
 
     echo json_encode(["status"=>"success"]);
@@ -618,6 +621,7 @@ font-size: 1.14em; /* Đây là đoạn tăng 5% */
 </div>
 
 <script>
+const accountCsrf = <?= json_encode($accountCsrf) ?>;
 // ===== GETTER FUNCTIONS =====
 const u=id=>document.getElementById("u"+id).value;
 const p=id=>document.getElementById("p"+id).value;
@@ -671,6 +675,7 @@ async function saveAll() {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
                 body: JSON.stringify({
+                    csrf: accountCsrf,
                     id: id, username: u(id), password: p(id), ban: b(id),
                     admin: a(id), active: ac(id), vnd: v(id), tongnap: t(id), player_name: pl(id)
                 })
@@ -714,7 +719,7 @@ async function deleteAccount(id, user) {
             const response = await fetch(window.location.href, {
                 method: "POST",
                 headers: { "Content-Type": "application/json" },
-                body: JSON.stringify({ action: "delete", id: id })
+                body: JSON.stringify({ csrf: accountCsrf, action: "delete", id: id })
             });
 
             const json = await response.json();

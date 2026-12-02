@@ -1,27 +1,10 @@
 <?php
 session_start(); // Bắt buộc phải có để dùng $_SESSION
-require_once "../config.php"; 
+require_once "../config.php";
+require_once __DIR__ . '/../security_lib.php';
 
-/**
- * KIỂM TRA QUYỀN ADMIN
- * Giả sử khi đăng nhập admin, bạn đã set $_SESSION['admin'] = true;
- * Hoặc bạn có thể check $_SESSION['id_admin'] tùy theo source code của bạn.
- */
-if(!isset($_SESSION['user'])){
-    header("Location: /admin/panel.php");
-    exit;
-}
-
-$user = $_SESSION['user'];
-$userEsc = $conn->real_escape_string($user);
-
-$q = $conn->query("SELECT is_admin FROM account WHERE username='$userEsc'");
-$check = $q->fetch_assoc();
-
-if(!$check || $check['is_admin'] != 1){
-    echo "Không có quyền!";
-    exit;
-}
+security_require_admin($conn);
+$createGiftcodeCsrf = security_csrf_token('admin_giftcode_create_csrf');
 // Lấy dữ liệu từ Database (Chỉ chạy khi đã qua bước check admin)
 $items_res = $conn->query("SELECT id, NAME, icon_id FROM item_template");
 $items = ($items_res && $items_res->num_rows > 0) ? $items_res->fetch_all(MYSQLI_ASSOC) : [];
@@ -179,6 +162,7 @@ $options = ($options_res && $options_res->num_rows > 0) ? $options_res->fetch_al
 </div>
 
 <script>
+    const createGiftcodeCsrf = <?= json_encode($createGiftcodeCsrf) ?>;
     let itemCount = 0;
     let currentActiveCard = null;
     const optionData = <?= json_encode($options) ?>;
@@ -396,7 +380,7 @@ result.push({
     // 5. Gửi AJAX khi mọi thứ đã đầy đủ
     fetch('ajax_create_giftcode.php', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: { 'Content-Type': 'application/json', 'X-CSRF-Token': createGiftcodeCsrf },
         body: JSON.stringify(result)
     })
     .then(r => r.json())

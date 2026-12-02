@@ -2,6 +2,7 @@
 session_start();
 require_once __DIR__ . '/config.php';
 require_once __DIR__ . '/game_password.php';
+require_once __DIR__ . '/security_lib.php';
 
 if (empty($_SESSION['login_csrf'])) $_SESSION['login_csrf'] = bin2hex(random_bytes(32));
 $error = '';
@@ -11,10 +12,19 @@ $activeTab = ($_GET['tab'] ?? '') === 'register' ? 'register' : 'login';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim((string)($_POST['username'] ?? ''));
     $password = (string)($_POST['password'] ?? '');
+    $ipBucket = 'login_ip:' . hash('sha256', security_client_ip());
+    $userBucket = 'login_user:' . hash('sha256', strtolower($username));
+    $blockedSec = max(
+        security_rate_limit_blocked_seconds($conn, $ipBucket),
+        $username !== '' ? security_rate_limit_blocked_seconds($conn, $userBucket) : 0
+    );
     if (!hash_equals($_SESSION['login_csrf'], (string)($_POST['csrf'] ?? ''))) {
         $error = 'Phiên đăng nhập không hợp lệ. Vui lòng tải lại trang.';
     } elseif ($username === '' || $password === '') {
         $error = 'Vui lòng nhập tài khoản và mật khẩu.';
+    } elseif ($blockedSec > 0) {
+        $waitMin = (int)ceil($blockedSec / 60);
+        $error = "Bạn đã thử đăng nhập sai quá nhiều lần. Vui lòng thử lại sau {$waitMin} phút.";
     } else {
         $stmt = $conn->prepare('SELECT id, username, password, is_admin, ban FROM account WHERE username = ? LIMIT 1');
         $stmt->bind_param('s', $username);
@@ -25,10 +35,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         $storedPassword = (string)($account['password'] ?? '');
         $validPassword = $account && game_password_verify($password, $storedPassword);
         if (!$validPassword) {
+            security_rate_limit_hit($conn, $ipBucket, 25, 600, 600);
+            security_rate_limit_hit($conn, $userBucket, 8, 600, 600);
             $error = 'Sai tài khoản hoặc mật khẩu.';
         } elseif ((int)$account['ban'] === 1) {
             $error = 'Tài khoản đã bị khóa.';
         } else {
+            security_rate_limit_clear($conn, $userBucket);
             if (!str_starts_with($storedPassword, 'pbkdf2$') && password_get_info($storedPassword)['algo'] === null) {
                 $upgraded = game_password_hash($password);
                 $upgrade = $conn->prepare('UPDATE account SET password=? WHERE id=? AND password=?');

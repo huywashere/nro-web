@@ -1,54 +1,40 @@
 <?php
 session_start();
 require_once "../config.php";
+require_once __DIR__ . '/../security_lib.php';
 
 // 1. Kiểm tra quyền Admin
-if(!isset($_SESSION['user'])){
-    header("Location: /admin/panel.php");
-    exit;
-}
-
-$user = $_SESSION['user'];
-$userEsc = $conn->real_escape_string($user);
-$q = $conn->query("SELECT is_admin FROM account WHERE username='$userEsc'");
-$check = $q->fetch_assoc();
-
-if(!$check || $check['is_admin'] != 1){
-    echo "Không có quyền!";
-    exit;
-}
+security_require_admin($conn);
+$playerCsrf = security_csrf_token('admin_player_csrf');
 
 // --- PHẦN XỬ LÝ AJAX (SỬA LẠI CẤU TRÚC ĐỂ KHÔNG BỊ LỖI KẾT NỐI) ---
 if ($_SERVER['REQUEST_METHOD'] == 'POST') {
-$dataRaw = file_get_contents("php://input");
-$data = json_decode($dataRaw, true);
-
-if (!$data || !isset($data['action'])) {
-    echo json_encode([
-        "status" => "error",
-        "msg" => "Invalid request"
-    ]);
-    exit;
+$data = security_require_admin_json_post($conn, 'admin_player_csrf');
+if (!isset($data['action'])) {
+    security_json_error("Invalid request", 400);
 }
 
 $action = $data['action'];
 
     // 1. LƯU CHỈ SỐ NHÂN VẬT
     if ($action == 'save_single_player') {
-        $p_id = (int)$data['id'];
-        $res = $conn->query("SELECT * FROM player WHERE id = $p_id");
-        $p_old = $res->fetch_assoc();
+        $p_id = (int)($data['id'] ?? 0);
+        $stmtSel = $conn->prepare("SELECT data_point, pet, data_inventory FROM player WHERE id = ? LIMIT 1");
+        $stmtSel->bind_param("i", $p_id);
+        $stmtSel->execute();
+        $p_old = $stmtSel->get_result()->fetch_assoc();
+        $stmtSel->close();
         
         if (!$p_old) {
             echo json_encode(["status" => "error", "msg" => "Không tìm thấy nhân vật"]);
             exit;
         }
 
-        $new_name = $conn->real_escape_string($data['name']);
+        $new_name = (string)($data['name'] ?? '');
         
         // Update data_point (Sức mạnh)
         $dp = json_decode($p_old['data_point'], true);
-        $dp[1] = (float)$data['sm_su'];
+        $dp[1] = (float)($data['sm_su'] ?? 0);
         $dp_json = json_encode($dp);
         
         // Update pet (Đệ tử)
@@ -72,8 +58,8 @@ if (!empty($p_old['pet'])) {
         if (is_array($pet_info)) {
 
             // update SM đệ
-        $pet_info[1] = (int)$data['sm_de'];   // SM đệ
-$pet_info[2] = (int)$data['tn_de'];   // TN đệ
+        $pet_info[1] = (int)($data['sm_de'] ?? 0);   // SM đệ
+$pet_info[2] = (int)($data['tn_de'] ?? 0);   // TN đệ
 
             // encode lại thành string JSON
             $pet[1] = json_encode($pet_info, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
@@ -88,49 +74,47 @@ $pet_info[2] = (int)$data['tn_de'];   // TN đệ
 }
         // Update inventory (Vàng, Ngọc, Ruby)
         $inv = json_decode($p_old['data_inventory'], true);
-        $inv[0] = (int)$data['gold'];
-        $inv[1] = (int)$data['gem'];
-        $inv[2] = (int)$data['ruby'];
+        $inv[0] = (int)($data['gold'] ?? 0);
+        $inv[1] = (int)($data['gem'] ?? 0);
+        $inv[2] = (int)($data['ruby'] ?? 0);
         $inv_json = json_encode($inv);
 
-    $dp_json_esc = $conn->real_escape_string($dp_json);
-$pet_json_esc = $conn->real_escape_string($pet_json);
-$inv_json_esc = $conn->real_escape_string($inv_json);
-
-$sql = "UPDATE player 
-SET name='$new_name', 
-    data_point='$dp_json_esc', 
-    pet='$pet_json_esc', 
-    data_inventory='$inv_json_esc' 
-WHERE id=$p_id";
+        $stmtUp = $conn->prepare("UPDATE player SET name=?, data_point=?, pet=?, data_inventory=? WHERE id=?");
+        $stmtUp->bind_param("ssssi", $new_name, $dp_json, $pet_json, $inv_json, $p_id);
         
-        if($conn->query($sql)) {
+        if($stmtUp->execute()) {
             echo json_encode(["status" => "success"]);
         } else {
             echo json_encode(["status" => "error", "msg" => "Lỗi database khi lưu"]);
         }
+        $stmtUp->close();
         exit;
     }
 
 elseif ($action == 'delete_single_item') {
-    $p_id = (int)$data['p_id'];
+    $p_id = (int)($data['p_id'] ?? 0);
 
     $allowedCols = ['items_bag', 'items_box'];
-    if (!in_array($data['column'], $allowedCols)) {
+    if (!in_array($data['column'] ?? '', $allowedCols, true)) {
         echo json_encode(["status" => "error", "msg" => "Column không hợp lệ"]);
         exit;
     }
     $col = $data['column'];
 
-    $idx = (int)$data['index'];
+    $idx = (int)($data['index'] ?? -1);
 
-    $res = $conn->query("SELECT `$col` FROM player WHERE id = $p_id LIMIT 1");
+    $stmtSel = $conn->prepare("SELECT `$col` FROM player WHERE id = ? LIMIT 1");
+    $stmtSel->bind_param("i", $p_id);
+    $stmtSel->execute();
+    $res = $stmtSel->get_result();
     if(!$res || $res->num_rows == 0){
+        $stmtSel->close();
         echo json_encode(["status"=>"error","msg"=>"Không tìm thấy player"]);
         exit;
     }
 
     $row = $res->fetch_assoc();
+    $stmtSel->close();
     $items = json_decode($row[$col], true);
 
     if (!is_array($items)) {
@@ -143,13 +127,15 @@ elseif ($action == 'delete_single_item') {
    $items[$idx] = "[-1,0,0,0,0,\"[]\"]";
 
         $new_json = json_encode($items, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES);
-        $new_json_esc = $conn->real_escape_string($new_json);
 
-        if($conn->query("UPDATE player SET `$col` = '$new_json_esc' WHERE id = $p_id LIMIT 1")) {
+        $stmtUp = $conn->prepare("UPDATE player SET `$col` = ? WHERE id = ? LIMIT 1");
+        $stmtUp->bind_param("si", $new_json, $p_id);
+        if($stmtUp->execute()) {
             echo json_encode(["status" => "success"]);
         } else {
             echo json_encode(["status" => "error", "msg" => "Lỗi database"]);
         }
+        $stmtUp->close();
     } else {
         echo json_encode(["status"=>"error","msg"=>"Index không tồn tại"]);
     }
@@ -157,14 +143,18 @@ elseif ($action == 'delete_single_item') {
 }
     // 3. XÓA TOÀN BỘ NHÂN VẬT (ĐÃ TÁCH RIÊNG KHỎI KHỐI TRÊN)
     elseif ($action == 'delete_player') {
-        $p_id = (int)$data['id'];
-        if($conn->query("DELETE FROM player WHERE id = $p_id")) {
+        $p_id = (int)($data['id'] ?? 0);
+        $stmtDel = $conn->prepare("DELETE FROM player WHERE id = ?");
+        $stmtDel->bind_param("i", $p_id);
+        if($stmtDel->execute()) {
             echo json_encode(["status" => "success"]);
         } else {
             echo json_encode(["status" => "error", "msg" => "Lỗi database khi xóa nhân vật"]);
         }
+        $stmtDel->close();
         exit;
     }
+    security_json_error("Action không hợp lệ", 400);
 }
 // 2. Các hàm bổ trợ
 function getPower($data_point){
@@ -576,6 +566,7 @@ $tn_de = $petInfo['tiemnang'];
 </div>
 
 <script>
+const playerCsrf = <?= json_encode($playerCsrf) ?>;
 const itemTemplates = <?= json_encode($item_temp) ?>;
 
 $(document).on('blur', '.sm_su, .sm_de, .tn_de', function(){
@@ -643,7 +634,7 @@ function deletePlayer(id, name) {
                 let response = await fetch(window.location.href, {
                     method: 'POST',
                     headers: { 'Content-Type': 'application/json' },
-                    body: JSON.stringify({ action: 'delete_player', id: id })
+                    body: JSON.stringify({ csrf: playerCsrf, action: 'delete_player', id: id })
                 });
                 let res = await response.json();
                 if (res.status === 'success') {
@@ -670,7 +661,7 @@ function deleteSingle(pId, col, idx, e) {
                 let response = await fetch('', {
                     method: 'POST',
                     headers: {'Content-Type': 'application/json'},
-                    body: JSON.stringify({ action: 'delete_single_item', p_id: pId, column: col, index: idx })
+                    body: JSON.stringify({ csrf: playerCsrf, action: 'delete_single_item', p_id: pId, column: col, index: idx })
                 });
                 let res = await response.json();
                 if(res.status === 'success') {
@@ -772,6 +763,7 @@ async function saveSinglePlayer(btn) {
     let p_id = row.getAttribute("data-id");
 
     let data = {
+        csrf: playerCsrf,
         action: 'save_single_player',
         id: p_id,
         name: row.querySelector('.name-input').value,

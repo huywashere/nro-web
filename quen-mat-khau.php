@@ -1,6 +1,7 @@
 <?php
 session_start();
 require_once __DIR__ . '/payment_lib.php';
+require_once __DIR__ . '/security_lib.php';
 if (empty($_SESSION['password_reset_csrf'])) $_SESSION['password_reset_csrf'] = bin2hex(random_bytes(32));
 function reset_h($value) { return htmlspecialchars((string)$value, ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8'); }
 $error = '';
@@ -9,15 +10,17 @@ unset($_SESSION['password_reset_ticket']);
 $username = '';
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username = trim((string)($_POST['username'] ?? ''));
+    $ipBucket = 'pwreset_ip:' . hash('sha256', security_client_ip());
     if (!hash_equals($_SESSION['password_reset_csrf'], (string)($_POST['csrf'] ?? ''))) {
         $error = 'Phiên yêu cầu không hợp lệ. Vui lòng tải lại trang.';
     } elseif (!preg_match('/^[A-Za-z0-9_]{4,20}$/', $username)) {
         $error = 'Vui lòng nhập tên tài khoản hợp lệ.';
-    } elseif (time() - (int)($_SESSION['password_reset_last'] ?? 0) < 600) {
+    } elseif (time() - (int)($_SESSION['password_reset_last'] ?? 0) < 600 || security_rate_limit_blocked_seconds($conn, $ipBucket) > 0) {
         $error = 'Bạn đã gửi yêu cầu. Vui lòng chờ 10 phút trước khi gửi lại.';
     } elseif (!telegram_enabled()) {
         $error = 'Kênh hỗ trợ đang tạm gián đoạn. Vui lòng liên hệ quản trị viên qua Box Zalo.';
     } else {
+        security_rate_limit_hit($conn, $ipBucket, 5, 600, 600);
         $ticket = 'QMK-' . strtoupper(bin2hex(random_bytes(5)));
         $stmt = $conn->prepare('SELECT id FROM account WHERE username = ? LIMIT 1');
         $stmt->bind_param('s', $username);

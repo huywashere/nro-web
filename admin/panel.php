@@ -1,29 +1,13 @@
 <?php
 session_start();
 include "../config.php";
+require_once __DIR__ . '/../security_lib.php';
 
-if (empty($_SESSION['user'])) {
-    header('Location: /dang-nhap.php');
-    exit;
-}
-$authStmt = $conn->prepare('SELECT is_admin FROM account WHERE username = ? LIMIT 1');
-$authStmt->bind_param('s', $_SESSION['user']);
-$authStmt->execute();
-$authAccount = $authStmt->get_result()->fetch_assoc();
-$authStmt->close();
-if (!$authAccount) {
-    unset($_SESSION['user'], $_SESSION['username'], $_SESSION['user_id'], $_SESSION['id']);
-    header('Location: /dang-nhap.php');
-    exit;
-}
-if ((int)$authAccount['is_admin'] !== 1) {
-    header('Location: /forum.php');
-    exit;
-}
+$user = security_require_admin($conn, false, '/dang-nhap.php', '/forum.php');
+$panelCsrf = security_csrf_token('admin_panel_csrf');
 
 $isLogin = false;
 $isAdmin = false;
-$user = "";
 $balance = 0;
 $error = "";
 $showPopup = false;
@@ -35,6 +19,11 @@ if (isset($_SESSION['success_flash'])) {
     $showPopup = true;
     $popupMsg = $_SESSION['success_flash'];
     unset($_SESSION['success_flash']); // Xóa ngay sau khi nhận để F5 không hiện lại
+} elseif (isset($_SESSION['error_flash'])) {
+    $showPopup = true;
+    $statusPopup = "error";
+    $popupMsg = $_SESSION['error_flash'];
+    unset($_SESSION['error_flash']);
 }
 
 $p_name = "Còn Zin";
@@ -51,37 +40,36 @@ function getAvatar($gender) {
 }
 
 // Lấy thông tin User & Admin
-if(isset($_SESSION['user'])){
-    $user = $_SESSION['user'];
-    $isLogin = true;
-    
-    $sql = "SELECT a.id as acc_id, a.is_admin, a.vnd, p.name, p.gender, p.data_point 
-            FROM account a 
-            LEFT JOIN player p ON a.id = p.account_id 
-            WHERE a.username = '$user'";
-            
-    $q = $conn->query($sql);
-    $data = $q->fetch_assoc();
-    
-    if($data) {
-        if($data['is_admin'] == 1) $isAdmin = true;
-        $balance = $data['vnd'];
-        if(!empty($data['name'])){
-            $p_name = htmlspecialchars($data['name']);
-            $p_avatar = getAvatar($data['gender']); 
+$isLogin = true;
+$stmt = $conn->prepare("SELECT a.id as acc_id, a.is_admin, a.vnd, p.name, p.gender, p.data_point FROM account a LEFT JOIN player p ON a.id = p.account_id WHERE a.username = ? LIMIT 1");
+$stmt->bind_param("s", $user);
+$stmt->execute();
+$data = $stmt->get_result()->fetch_assoc();
+$stmt->close();
 
-            if(!empty($data['data_point'])){
-                $point_arr = json_decode($data['data_point'], true);
-                if(is_array($point_arr) && isset($point_arr[1])){
-                    $p_sm = number_format($point_arr[1]);
-                }
+if($data) {
+    if((int)$data['is_admin'] === 1) $isAdmin = true;
+    $balance = $data['vnd'];
+    if(!empty($data['name'])){
+        $p_name = htmlspecialchars($data['name']);
+        $p_avatar = getAvatar($data['gender']); 
+
+        if(!empty($data['data_point'])){
+            $point_arr = json_decode($data['data_point'], true);
+            if(is_array($point_arr) && isset($point_arr[1])){
+                $p_sm = number_format($point_arr[1]);
             }
         }
     }
 }
 
-// Xử lý RESET DỮ LIỆU (Cải tiến với Redirect)
+// Xử lý RESET DỮ LIỆU (Cải tiến với Redirect + CSRF)
 if(isset($_POST['exec_reset']) && $isAdmin) {
+    if (!security_verify_csrf('admin_panel_csrf', $_POST['csrf'] ?? null)) {
+        $_SESSION['error_flash'] = "Phiên làm việc không hợp lệ. Vui lòng tải lại trang.";
+        header("Location: " . $_SERVER['PHP_SELF']);
+        exit;
+    }
     // Xóa nhân vật của tài khoản thường nhưng giữ nguyên dữ liệu player của admin.
     // Player phải được xóa trước account để còn đối chiếu được quyền is_admin.
     $conn->query("DELETE p FROM player p INNER JOIN account a ON a.id = p.account_id WHERE a.is_admin != 1");
@@ -331,7 +319,7 @@ if(isset($_POST['exec_reset']) && $isAdmin) {
                         <i class="fa-solid fa-handshake"></i><span>LỊCH SỬ</span>
                     </div>
                     
-                    <form id="resetForm" method="POST" style="display:none;"><input type="hidden" name="exec_reset" value="1"></form>
+                    <form id="resetForm" method="POST" style="display:none;"><input type="hidden" name="exec_reset" value="1"><input type="hidden" name="csrf" value="<?= htmlspecialchars($panelCsrf, ENT_QUOTES, 'UTF-8') ?>"></form>
                     <div class="item-card bg-blue item-card-half <?php echo !$isAdmin?'locked':''; ?>" onclick="confirmReset()">
                         <div class="shards"><div class="shard shard-1"></div><div class="shard shard-2"></div></div>
                         <i class="fa-solid fa-rotate"></i><span>RESET</span>
@@ -411,9 +399,9 @@ if(isset($_POST['exec_reset']) && $isAdmin) {
     window.onload = () => {
         showUniversalModal({
             status: '<?php echo $statusPopup; ?>',
-            title: 'THÀNH CÔNG',
-            desc: '<?php echo $popupMsg; ?>',
-            buttons: [{ text: 'TUYỆT VỜI', class: 'btn-confirm-green' }]
+            title: '<?php echo $statusPopup === "error" ? "THẤT BẠI" : "THÀNH CÔNG"; ?>',
+            desc: <?php echo json_encode($popupMsg, JSON_UNESCAPED_UNICODE); ?>,
+            buttons: [{ text: '<?php echo $statusPopup === "error" ? "ĐÓNG" : "TUYỆT VỜI"; ?>', class: 'btn-confirm-green' }]
         });
     }
     <?php endif; ?>

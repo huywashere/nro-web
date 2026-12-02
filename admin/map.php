@@ -1,43 +1,28 @@
 <?php
 session_start();
 require_once "../config.php";
+require_once __DIR__ . '/../security_lib.php';
 
 // 1. Kiểm tra quyền Admin
-if(!isset($_SESSION['user'])){
-    header("Location: /admin/panel.php");
-    exit;
-}
-
-$user = $_SESSION['user'];
-$userEsc = $conn->real_escape_string($user);
-$q = $conn->query("SELECT is_admin FROM account WHERE username='$userEsc'");
-$check = $q->fetch_assoc();
-
-if(!$check || $check['is_admin'] != 1){
-    echo "Không có quyền!";
-    exit;
-}
+security_require_admin($conn);
+$mapCsrf = security_csrf_token('admin_map_csrf');
 
 // 2. Xử lý lưu dữ liệu AJAX (POST)
 if($_SERVER['REQUEST_METHOD'] === 'POST'){
-    $data = json_decode(file_get_contents("php://input"), true);
-    if($data){
-        $id = (int)$data['id'];
-        $name = $conn->real_escape_string($data['name']);
-        $zones = (int)$data['zones'];
-        $max_player = (int)$data['max_player'];
-        $mobs = !empty($data['mobs']) ? $conn->real_escape_string($data['mobs']) : '[]';
-        $npcs = !empty($data['npcs']) ? $conn->real_escape_string($data['npcs']) : '[]';
+    $data = security_require_admin_json_post($conn, 'admin_map_csrf');
+    $id = (int)($data['id'] ?? 0);
+    $name = (string)($data['name'] ?? '');
+    $zones = (int)($data['zones'] ?? 0);
+    $max_player = (int)($data['max_player'] ?? 0);
+    $mobs = !empty($data['mobs']) ? (string)$data['mobs'] : '[]';
+    $npcs = !empty($data['npcs']) ? (string)$data['npcs'] : '[]';
 
-        $sql = "UPDATE map_template SET 
-                NAME='$name', zones=$zones, max_player=$max_player, 
-                mobs='$mobs', npcs='$npcs' 
-                WHERE id=$id";
-
-        if($conn->query($sql)) echo json_encode(["status"=>"success"]);
-        else echo json_encode(["status"=>"error", "msg" => $conn->error]);
-        exit;
-    }
+    $stmt = $conn->prepare("UPDATE map_template SET NAME=?, zones=?, max_player=?, mobs=?, npcs=? WHERE id=?");
+    $stmt->bind_param("siissi", $name, $zones, $max_player, $mobs, $npcs, $id);
+    if($stmt->execute()) echo json_encode(["status"=>"success"]);
+    else echo json_encode(["status"=>"error", "msg" => $stmt->error]);
+    $stmt->close();
+    exit;
 }
 
 // 3. Load Data bổ trợ
@@ -279,6 +264,7 @@ $list = $conn->query("SELECT id, NAME, zones, max_player, mobs, npcs FROM map_te
 </div>
 
 <script>
+const mapCsrf = <?= json_encode($mapCsrf) ?>;
 const npcMap = <?= json_encode($npcAvatars) ?>;
 const npcNamesMap = <?= json_encode($npcNames) ?>;
 const mobNamesMap = <?= json_encode($mobNames) ?>;
@@ -500,14 +486,17 @@ async function saveAll() {
     const ids = new Set();
     changes.forEach(el => { if(el.closest('tr').dataset.id) ids.add(el.closest('tr').dataset.id); });
 
-    let successCount = 0;
+    let successCount = 0, failCount = 0;
     for (let id of ids) {
-        const data = { id: id, name: $('#n'+id).val(), zones: $('#z'+id).val(), max_player: $('#m'+id).val(), mobs: $('#mb'+id).val(), npcs: $('#np'+id).val() };
+        const data = { csrf: mapCsrf, id: id, name: $('#n'+id).val(), zones: $('#z'+id).val(), max_player: $('#m'+id).val(), mobs: $('#mb'+id).val(), npcs: $('#np'+id).val() };
         try {
             const res = await fetch(window.location.href, { method: "POST", headers: {"Content-Type": "application/json"}, body: JSON.stringify(data) });
-            if(res.ok) { successCount++; $(`#row_${id} .changed`).removeClass('changed'); }
-        } catch(e) {}
+            const json = await res.json();
+            if(res.ok && json.status === "success") { successCount++; $(`#row_${id} .changed`).removeClass('changed'); }
+            else { failCount++; }
+        } catch(e) { failCount++; }
     }
+    if (failCount > 0) return showPopup("error", "Có lỗi xảy ra", `Thành công: <b>${successCount}</b>, Thất bại: <b>${failCount}</b>`);
     showPopup("success", "Thành Công", `Đã lưu cập nhật cho <b>${successCount}</b> Maps!`);
 }
 

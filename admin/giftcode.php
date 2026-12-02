@@ -1,38 +1,17 @@
 <?php
 session_start();
 require_once "../config.php";
+require_once __DIR__ . '/../security_lib.php';
 
 // ===== CHECK ADMIN =====
-if(!isset($_SESSION['user'])){
-    header("Location: /admin/panel.php");
-    exit;
-}
-
-$user = $_SESSION['user'];
-$userEsc = $conn->real_escape_string($user);
-$q = $conn->query("SELECT is_admin FROM account WHERE username='$userEsc'");
-$check = $q->fetch_assoc();
-
-if(!$check || $check['is_admin'] != 1){
-    echo "Không có quyền!";
-    exit;
-}
-if(empty($_SESSION['giftcode_csrf'])) $_SESSION['giftcode_csrf'] = bin2hex(random_bytes(32));
+security_require_admin($conn);
+$giftcodeCsrf = security_csrf_token('giftcode_csrf');
 
 // ===== HANDLE AJAX REQUESTS =====
 if($_SERVER['REQUEST_METHOD'] === 'POST'){
-    $data = json_decode(file_get_contents("php://input"), true);
-    if(!$data){
-        echo json_encode(["status"=>"error", "msg"=>"Dữ liệu không hợp lệ"]);
-        exit;
-    }
+    $data = security_require_admin_json_post($conn, 'giftcode_csrf');
 
     if(isset($data['action']) && in_array($data['action'], ['reload', 'reload_status'], true)){
-        header('Content-Type: application/json; charset=utf-8');
-        if(!hash_equals($_SESSION['giftcode_csrf'], $data['csrf'] ?? '')){
-            echo json_encode(['status'=>'error', 'msg'=>'Phiên làm việc không hợp lệ']);
-            exit;
-        }
         if($data['action'] === 'reload'){
             $sql = "CREATE TABLE IF NOT EXISTS giftcode_reload_request (id BIGINT UNSIGNED NOT NULL AUTO_INCREMENT PRIMARY KEY, requested_at DATETIME NOT NULL DEFAULT CURRENT_TIMESTAMP, loaded_at DATETIME NULL, code_count INT NULL)";
             if(!$conn->query($sql) || !$conn->query("INSERT INTO giftcode_reload_request () VALUES ()")){
@@ -55,43 +34,45 @@ if($_SERVER['REQUEST_METHOD'] === 'POST'){
 
     // --- XỬ LÝ XÓA ---
     if(isset($data['action']) && $data['action'] === 'delete'){
-        $id = (int)$data['id'];
-        if($conn->query("DELETE FROM giftcode WHERE id=$id")){
+        $id = (int)($data['id'] ?? 0);
+        $del = $conn->prepare("DELETE FROM giftcode WHERE id = ?");
+        $del->bind_param("i", $id);
+        if($del->execute()){
             echo json_encode(["status"=>"success"]);
         } else {
             echo json_encode(["status"=>"error", "msg"=>"Không thể xóa Giftcode này"]);
         }
+        $del->close();
         exit;
     }
 
     // --- XỬ LÝ LƯU (UPDATE) ---
-    $old_id = (int)$data['old_id']; 
-    $new_id = (int)$data['id'];    
-    $code = $conn->real_escape_string($data['code']);
-    $count_left = (int)$data['count_left'];
-    $detail = $conn->real_escape_string($data['detail']);
-    $expired = $conn->real_escape_string($data['expired']);
+    $old_id = (int)($data['old_id'] ?? 0);
+    $new_id = (int)($data['id'] ?? 0);
+    $code = (string)($data['code'] ?? '');
+    $count_left = (int)($data['count_left'] ?? 0);
+    $detail = (string)($data['detail'] ?? '');
+    $expired = (string)($data['expired'] ?? '');
 
     // Kiểm tra trùng code (trừ chính nó)
-    $checkDuplicate = $conn->query("SELECT id FROM giftcode WHERE code='$code' AND id != $old_id");
-    if($checkDuplicate->num_rows > 0){
-        echo json_encode(["status"=>"error", "msg"=>"Mã Giftcode [$code] đã tồn tại!"]);
+    $checkDuplicate = $conn->prepare("SELECT id FROM giftcode WHERE code = ? AND id != ? LIMIT 1");
+    $checkDuplicate->bind_param("si", $code, $old_id);
+    $checkDuplicate->execute();
+    $isDup = $checkDuplicate->get_result()->num_rows > 0;
+    $checkDuplicate->close();
+    if($isDup){
+        echo json_encode(["status"=>"error", "msg"=>"Mã Giftcode [" . htmlspecialchars($code, ENT_QUOTES, 'UTF-8') . "] đã tồn tại!"]);
         exit;
     }
 
-    $sql = "UPDATE giftcode SET 
-            id=$new_id,
-            code='$code', 
-            count_left='$count_left', 
-            detail='$detail', 
-            expired='$expired' 
-            WHERE id=$old_id";
-
-    if($conn->query($sql)){
+    $up = $conn->prepare("UPDATE giftcode SET id = ?, code = ?, count_left = ?, detail = ?, expired = ? WHERE id = ?");
+    $up->bind_param("isissi", $new_id, $code, $count_left, $detail, $expired, $old_id);
+    if($up->execute()){
         echo json_encode(["status"=>"success"]);
     } else {
         echo json_encode(["status"=>"error", "msg"=>"Lỗi database hoặc trùng ID"]);
     }
+    $up->close();
     exit;
 }
 
@@ -352,7 +333,7 @@ async function executeDelete() {
         let res = await fetch(window.location.href, {
             method: "POST",
             headers: {"Content-Type": "application/json"},
-            body: JSON.stringify({ action: 'delete', id: id })
+            body: JSON.stringify({ csrf: giftcodeCsrf, action: 'delete', id: id })
         });
         let json = await res.json();
         if(json.status === "success"){
@@ -438,6 +419,7 @@ async function saveAll(){
         isAnyChange = true;
 
         let data = {
+            csrf: giftcodeCsrf,
             old_id: row.getAttribute("data-oldid"),
             id: row.querySelector(".id-input").value,
             code: row.querySelector("input[id^='code']").value,

@@ -2,6 +2,7 @@
 session_start();
 include "config.php";
 require_once __DIR__ . '/game_password.php';
+require_once __DIR__ . '/security_lib.php';
 
 header('Content-Type: application/json');
 
@@ -10,6 +11,15 @@ if(empty($_POST['token']) || empty($_POST['fp'])){
     echo json_encode([
         "status"=>"error",
         "message"=>"Request không hợp lệ"
+    ]);
+    exit;
+}
+
+$ipBucket = 'register_ip:' . hash('sha256', security_client_ip());
+if (security_rate_limit_hit($conn, $ipBucket, 12, 600, 600) > 0) {
+    echo json_encode([
+        "status"=>"error",
+        "message"=>"Bạn thao tác quá nhanh, vui lòng thử lại sau!"
     ]);
     exit;
 }

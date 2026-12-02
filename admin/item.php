@@ -1,23 +1,11 @@
 <?php
 session_start();
 require_once "../config.php";
+require_once __DIR__ . '/../security_lib.php';
 
 // ===== CHECK ADMIN =====
-if(!isset($_SESSION['user'])){
-    header("Location: /admin/panel.php");
-    exit;
-}
-
-$user = $_SESSION['user'];
-$userEsc = $conn->real_escape_string($user);
-
-$q = $conn->query("SELECT is_admin FROM account WHERE username='$userEsc'");
-$check = $q->fetch_assoc();
-
-if(!$check || $check['is_admin'] != 1){
-    echo "Không có quyền!";
-    exit;
-}
+security_require_admin($conn);
+$itemCsrf = security_csrf_token('admin_item_csrf');
 
 // ===== TRUY VẤN TOÀN BỘ ITEM CHO MODAL =====
 $all_res = $conn->query("SELECT id, NAME, icon_id FROM item_template ORDER BY id ASC");
@@ -36,25 +24,23 @@ $total_pages = ceil($total_items / $item_per_page);
 
 // ===== HANDLE SAVE (AJAX) =====
 if($_SERVER['REQUEST_METHOD'] === 'POST'){
-    $data = json_decode(file_get_contents("php://input"), true);
-    if(!$data){ echo json_encode(["status"=>"error"]); exit; }
+    $data = security_require_admin_json_post($conn, 'admin_item_csrf');
 
-    $id = (int)$data['id'];
-    $type = (int)$data['type'];
-    $gender = (int)$data['gender'];
-    $name = $conn->real_escape_string($data['name']);
-    $description = $conn->real_escape_string($data['description']);
-    $icon_id = (int)$data['icon_id'];
-    $head = (int)$data['head'];
-    $body = (int)$data['body'];
-    $leg = (int)$data['leg'];
+    $id = (int)($data['id'] ?? 0);
+    $type = (int)($data['type'] ?? 0);
+    $gender = (int)($data['gender'] ?? 0);
+    $name = (string)($data['name'] ?? '');
+    $description = (string)($data['description'] ?? '');
+    $icon_id = (int)($data['icon_id'] ?? 0);
+    $head = (int)($data['head'] ?? 0);
+    $body = (int)($data['body'] ?? 0);
+    $leg = (int)($data['leg'] ?? 0);
 
-    $sql = "UPDATE item_template SET TYPE='$type', gender='$gender', NAME='$name', 
-            description='$description', icon_id='$icon_id', head='$head', body='$body', leg='$leg' 
-            WHERE id=$id";
-            
-    if($conn->query($sql)) echo json_encode(["status"=>"success"]);
-    else echo json_encode(["status"=>"error", "msg" => $conn->error]);
+    $stmt = $conn->prepare("UPDATE item_template SET TYPE=?, gender=?, NAME=?, description=?, icon_id=?, head=?, body=?, leg=? WHERE id=?");
+    $stmt->bind_param("iissiiiii", $type, $gender, $name, $description, $icon_id, $head, $body, $leg, $id);
+    if($stmt->execute()) echo json_encode(["status"=>"success"]);
+    else echo json_encode(["status"=>"error", "msg" => $stmt->error]);
+    $stmt->close();
     exit;
 }
 
@@ -390,6 +376,7 @@ input.data { border: none; background: transparent; text-align: center; font-wei
     </div>
 </div>
 <script>
+    const itemCsrf = <?= json_encode($itemCsrf) ?>;
     const v = (p, id) => document.getElementById(p + id).value;
 
     function openModal() { document.getElementById('quickModal').style.display = 'flex'; }
@@ -447,6 +434,7 @@ input.data { border: none; background: transparent; text-align: center; font-wei
                 changed = true;
                 const id = row.id.replace("row_", "");
                 const payload = {
+                    csrf: itemCsrf,
                     id: id, type: v("ty", id), gender: v("ge", id),
                     name: v("na", id), description: v("de", id),
                     icon_id: v("ic", id), head: v("he", id),
@@ -458,14 +446,17 @@ input.data { border: none; background: transparent; text-align: center; font-wei
                         body: JSON.stringify(payload)
                     });
                     let json = await res.json();
-                    if(json.status === "success") {
+                    if(res.ok && json.status === "success") {
                         success++;
                         changedInputs.forEach(i => i.classList.remove("changed"));
-                    } else fail++;
+                    } else {
+                        fail++;
+                    }
                 } catch (e) { fail++; }
             }
         }
         if(!changed) return showPopup("warning", "Không có thay đổi", "Bạn chưa sửa gì cả!");
+        if(fail > 0) return showPopup("error", "Có lỗi xảy ra", `Thành công: <b>${success}</b>, Thất bại: <b>${fail}</b>`);
         showPopup("success", "Thành công", `Lưu hoàn tất <b>${success}</b> vật phẩm.`);
     }
     // Logic tìm kiếm cho bảng vật phẩm
