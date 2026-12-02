@@ -188,9 +188,9 @@ var url;
                         <p><strong>1. Đăng ký tài khoản</strong></p>
 
                         <p>Ngọc Rồng Online sử dụng Tài Khoản riêng, không chung với bất kỳ Trò Chơi nào khác.<br>
-                            Bạn có thể đăng ký tài khoản miễn phí ngay trong game, hoặc trên trang Diễn Đàn.<br>
-                            Khi đăng ký, bạn nên sử dụng đúng số điện thoại hoặc email thật của mình. Nếu sử dụng thông tin sai, người có số điện thoại hoặc email thật sẽ có thể lấy mật khẩu của bạn.<br>
-                            Số điện thoại và email của bạn sẽ không hiện ra cho người khác thấy. Admin không bao giờ hỏi mật khẩu của bạn.</p>
+                            Bạn có thể <a href="/dang-nhap.php?tab=register">đăng ký tài khoản miễn phí trên website</a>.<br>
+                            Hãy lưu giữ thông tin đăng nhập. Nếu quên mật khẩu, hãy <a href="/quen-mat-khau.php">gửi yêu cầu hỗ trợ</a> và cung cấp mã yêu cầu để quản trị viên xác minh tài khoản.<br>
+                            Quản trị viên không bao giờ yêu cầu bạn gửi mật khẩu.</p>
 
                         <p><strong>2. Hướng dẫn điều khiển</strong></p>
 
