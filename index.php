@@ -82,7 +82,7 @@ include_once 'connect.php';
                 </table>
             </div>
                             <div class="bg_top_22">
-                    <img src="/images/banner_Summer.png" width="100%">
+                    <img src="/images/home-banner.png" width="100%" alt="Khung cảnh lễ hội Ngọc Rồng Online">
                 </div>
             
         </div>
