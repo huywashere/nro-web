@@ -164,7 +164,9 @@ $sql_pinned = "
         p.tieude,
         p.username,
         p.created_at,
+        p.theloai,
         p.ghimbai,
+        a.is_admin AS admin,
         pl.gender,
         pl.head
     FROM
@@ -224,7 +226,9 @@ $sql_unpinned = "
         p.tieude,
         p.username,
         p.created_at,
+        p.theloai,
         p.ghimbai,
+        a.is_admin AS admin,
         pl.gender,
         pl.head
     FROM

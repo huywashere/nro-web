@@ -63,6 +63,15 @@ if($data) {
     }
 }
 
+$newFeedbackCount = 0;
+try {
+    $fbCheck = $conn->query("SHOW TABLES LIKE 'feedback_reports'");
+    if ($fbCheck && $fbCheck->num_rows > 0) {
+        $fbCountRow = $conn->query("SELECT COUNT(*) AS n FROM feedback_reports WHERE status = 'new'")->fetch_assoc();
+        $newFeedbackCount = (int)($fbCountRow['n'] ?? 0);
+    }
+} catch (Throwable $e) {}
+
 // Xử lý RESET DỮ LIỆU (Cải tiến với Redirect + CSRF)
 if(isset($_POST['exec_reset']) && $isAdmin) {
     if (!security_verify_csrf('admin_panel_csrf', $_POST['csrf'] ?? null)) {
@@ -323,6 +332,16 @@ if(isset($_POST['exec_reset']) && $isAdmin) {
                     <div class="item-card bg-blue item-card-half <?php echo !$isAdmin?'locked':''; ?>" onclick="confirmReset()">
                         <div class="shards"><div class="shard shard-1"></div><div class="shard shard-2"></div></div>
                         <i class="fa-solid fa-rotate"></i><span>RESET</span>
+                    </div>
+                </div>
+                <div class="admin-row-end">
+                    <div class="item-card bg-green item-card-half <?php echo !$isAdmin?'locked':''; ?>" onclick="handleGo('feedback.php')">
+                        <div class="shards"><div class="shard shard-1"></div><div class="shard shard-2"></div></div>
+                        <i class="fa-solid fa-bug"></i><span>BÁO LỖI<?= $newFeedbackCount > 0 ? ' (' . $newFeedbackCount . ')' : '' ?></span>
+                    </div>
+                    <div class="item-card bg-red item-card-half <?php echo !$isAdmin?'locked':''; ?>" onclick="handleGo('nap-tien.php')">
+                        <div class="shards"><div class="shard shard-1"></div><div class="shard shard-2"></div></div>
+                        <i class="fa-solid fa-coins"></i><span>NẠP TIỀN</span>
                     </div>
                 </div>
             </div>
