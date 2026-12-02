@@ -22,7 +22,7 @@ include_once 'connect.php';
     <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css">
     <link rel="stylesheet" href="/view/static/css/template.css?v=1.10">
-    <link rel="stylesheet" href="/view/static/css/eff.css?v=1.00">
+    <link rel="stylesheet" href="/view/static/css/eff.css?v=1.01">
     <link rel="stylesheet" href="/view/static/css/cherry-effect.css?v=2">
     <link rel="stylesheet" href="/view/static/css/w3.css?v=1.01">
     

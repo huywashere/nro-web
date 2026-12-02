@@ -1,7 +1,7 @@
 #backTop {
     position: fixed;
-    bottom: 60px;
-    right: 2px;
+    bottom: 38px;
+    right: 8px;
     z-index: 9999;
     text-align: center;
     text-transform: uppercase;
