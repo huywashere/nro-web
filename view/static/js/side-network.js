@@ -22,13 +22,13 @@
         zones = [[0, Math.max(0, rect.left)], [Math.min(width, rect.right), width]].filter(z => z[1] - z[0] > 100);
         points = [];
         for (const [start, end] of zones) {
-            const count = Math.min(30, Math.max(8, Math.floor((end - start) * height / 18000)));
+            const count = Math.min(38, Math.max(10, Math.floor((end - start) * height / 14000)));
             for (let i = 0; i < count; i++) {
                 points.push({
                     x: start + Math.random() * (end - start),
                     y: Math.random() * height,
-                    vx: (Math.random() - .5) * .42,
-                    vy: (Math.random() - .5) * .42,
+                    vx: (Math.random() - .5) * .3,
+                    vy: -.45 - Math.random() * .65,
                     start, end,
                     gold: Math.random() > .7
                 });
@@ -42,18 +42,21 @@
             const p = points[i];
             p.x += p.vx; p.y += p.vy;
             if (p.x < p.start || p.x > p.end) p.vx *= -1;
-            if (p.y < 0 || p.y > height) p.vy *= -1;
+            if (p.y < -12) {
+                p.y = height + 12;
+                p.x = p.start + Math.random() * (p.end - p.start);
+            }
             for (let j = i + 1; j < points.length; j++) {
                 const q = points[j];
                 if (p.start !== q.start) continue;
                 const distance = Math.hypot(p.x - q.x, p.y - q.y);
-                if (distance > 145) continue;
-                ctx.strokeStyle = 'rgba(244,251,255,' + ((1 - distance / 145) * .53).toFixed(3) + ')';
-                ctx.lineWidth = .8;
+                if (distance > 165) continue;
+                ctx.strokeStyle = 'rgba(255,248,223,' + ((1 - distance / 165) * .85).toFixed(3) + ')';
+                ctx.lineWidth = 1.25;
                 ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(q.x, q.y); ctx.stroke();
             }
-            ctx.fillStyle = p.gold ? '#ffca59' : '#ddf8ff';
-            ctx.beginPath(); ctx.arc(p.x, p.y, p.gold ? 2.2 : 1.6, 0, Math.PI * 2); ctx.fill();
+            ctx.fillStyle = p.gold ? '#ffd05b' : '#f4fbff';
+            ctx.beginPath(); ctx.arc(p.x, p.y, p.gold ? 2.8 : 2.1, 0, Math.PI * 2); ctx.fill();
         }
         frame = requestAnimationFrame(draw);
     }

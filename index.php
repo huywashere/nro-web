@@ -27,8 +27,8 @@ include_once 'connect.php';
     <link rel="stylesheet" href="/view/static/css/w3.css?v=1.01">
     
     <link rel="stylesheet" href="/view/static/css/styleSheet.css?v=1.1">
-    <link rel="stylesheet" href="/view/static/css/site-fixes.css?v=8">
-    <script src="/view/static/js/side-network.js?v=1" defer></script>
+    <link rel="stylesheet" href="/view/static/css/site-fixes.css?v=9">
+    <script src="/view/static/js/side-network.js?v=2" defer></script>
     <script src="/view/static/js/animation.js?v7" type="text/javascript"></script>
 </head>
 <body>

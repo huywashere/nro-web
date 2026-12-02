@@ -4,12 +4,12 @@ body {
 
 .bg_top_22 { position: relative; overflow: hidden; }
 .bg_top_22 .home-character { position: absolute; width: 185px; height: auto; pointer-events: none; z-index: 1; }
-.bg_top_22 .home-character-left { left: -46px; bottom: -44px; }
-.bg_top_22 .home-character-right { right: -46px; bottom: -44px; }
+.bg_top_22 .home-character-left { left: -46px; bottom: -14px; }
+.bg_top_22 .home-character-right { right: -46px; bottom: -14px; }
 @media(max-width: 420px) {
     .bg_top_22 .home-character { width: 130px; }
-    .bg_top_22 .home-character-left { left: -34px; bottom: -35px; }
-    .bg_top_22 .home-character-right { right: -34px; bottom: -35px; }
+    .bg_top_22 .home-character-left { left: -34px; bottom: -12px; }
+    .bg_top_22 .home-character-right { right: -34px; bottom: -12px; }
 }
 
 .menu2 table {

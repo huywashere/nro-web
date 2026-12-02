@@ -3,6 +3,6 @@ body{background:#182b56 url('/images/account-forum-background.jpg') center cente
 .topbar,.page{position:relative;z-index:1}
 .page{background:#ff982d;min-height:100vh}
 .hero>.hero-character{position:absolute;width:240px;height:auto;object-fit:contain;pointer-events:none;z-index:1}
-.hero>.hero-character.left{left:-62px;bottom:-58px}
-.hero>.hero-character.right{right:-62px;bottom:-58px}
-@media(max-width:760px){.hero>.hero-character{width:130px}.hero>.hero-character.left{left:-35px;bottom:-35px}.hero>.hero-character.right{right:-35px;bottom:-35px}}
+.hero>.hero-character.left{left:-62px;bottom:-28px}
+.hero>.hero-character.right{right:-62px;bottom:-28px}
+@media(max-width:760px){.hero>.hero-character{width:130px}.hero>.hero-character.left{left:-35px;bottom:-12px}.hero>.hero-character.right{right:-35px;bottom:-12px}}

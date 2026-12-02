@@ -36,7 +36,7 @@ $conn->close();
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diễn đàn - Chú Bé Rồng Online</title>
 <link rel="icon" href="/images/favicon-32x32.png">
-<link rel="stylesheet" href="/view/static/css/forum-modern.css?v=2"></head>
+<link rel="stylesheet" href="/view/static/css/forum-modern.css?v=3"></head>
 <body>
 <header class="topbar"><nav class="topbar-inner" aria-label="Điều hướng chính">
 <a class="brand" href="/"><img src="/images/logo-tet-2026.png" alt="Chú Bé Rồng Online"></a>
@@ -64,5 +64,5 @@ $conn->close();
 <section class="panel"><h3>BẢNG XẾP HẠNG</h3><div class="button-row"><button data-ranking="sm">Sức mạnh</button><button data-ranking="nap">Top nạp</button><button data-ranking="task">Nhiệm vụ</button></div><div id="ranking-result" aria-live="polite"></div></section>
 </aside></div></div>
 <script>document.querySelectorAll('[data-ranking]').forEach(b=>b.addEventListener('click',async()=>{let box=document.getElementById('ranking-result');box.textContent='Đang tải...';try{let r=await fetch('/forum_rankings.php?type='+encodeURIComponent(b.dataset.ranking));if(!r.ok)throw Error();box.innerHTML=await r.text()}catch(e){box.textContent='Không tải được bảng xếp hạng.'}}));</script>
-<script src="/view/static/js/side-network.js?v=1" defer></script>
+<script src="/view/static/js/side-network.js?v=2" defer></script>
 </body></html>

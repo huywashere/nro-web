@@ -207,6 +207,6 @@ registerForm.addEventListener('submit', async function (event) {
     }
 });
 </script>
-<script src="/view/static/js/side-network.js?v=1" defer></script>
+<script src="/view/static/js/side-network.js?v=2" defer></script>
 </body>
 </html>
