@@ -36,7 +36,7 @@ $conn->close();
 <head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Diễn đàn - Chú Bé Rồng Online</title>
 <link rel="icon" href="/images/favicon-32x32.png">
-<link rel="stylesheet" href="/view/static/css/forum-modern.css?v=1"></head>
+<link rel="stylesheet" href="/view/static/css/forum-modern.css?v=2"></head>
 <body>
 <header class="topbar"><nav class="topbar-inner" aria-label="Điều hướng chính">
 <a class="brand" href="/"><img src="/images/logo-tet-2026.png" alt="Chú Bé Rồng Online"></a>
