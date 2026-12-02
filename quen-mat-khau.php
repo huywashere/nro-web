@@ -60,7 +60,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 <?php if ($error !== ''): ?><div class="notice" role="alert"><?= reset_h($error) ?></div><?php endif; ?>
 <?php if ($ticket !== ''): ?><div class="notice success" role="status"><p>Đã ghi nhận yêu cầu. Nếu tài khoản tồn tại, quản trị viên đã nhận thông báo.</p><p>Mã yêu cầu: <span class="ticket"><?= reset_h($ticket) ?></span></p><p>Hãy giữ mã này và liên hệ hỗ trợ qua Box Zalo. Không gửi mật khẩu hoặc mã xác thực của bạn trong nhóm công khai.</p></div><?php endif; ?>
 <form method="post"><input type="hidden" name="csrf" value="<?= reset_h($_SESSION['password_reset_csrf']) ?>"><label for="username">Tên tài khoản</label><input id="username" name="username" type="text" maxlength="20" autocomplete="username" value="<?= reset_h($username) ?>" required><button type="submit">Gửi yêu cầu hỗ trợ</button></form>
-<div class="links"><a href="/dang-nhap.php">← Quay lại đăng nhập</a><a href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">Box Zalo hỗ trợ →</a></div>
+<div class="links"><a href="/dang-nhap.php">← Quay lại đăng nhập</a><a href="https://zalo.me/g/lvulhxmnkraqeiy8jd5p" target="_blank" rel="noopener">Box Zalo hỗ trợ →</a></div>
 </main></div>
 <script src="/view/static/js/side-network.js?v=2" defer></script>
 </body></html>

@@ -65,7 +65,7 @@ require_once 'post_detail_logic.php';
 				<td style="border: 3px solid #924C31;padding: 2px;"><a href="/gioi-thieu.php">Giới Thiệu</a></td>
 				<td id="selected" style="border: 3px solid #FFAF4D;padding: 2px;"><a href="/forum.php">Diễn Đàn</a></td>
 				<td style="border: 3px solid #924C31;padding: 2px;">
-			               <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/hfaysi616'); ?>" target="_blank">Box Zalo</a>
+			               <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/lvulhxmnkraqeiy8jd5p'); ?>" target="_blank">Box Zalo</a>
 			</tr>
 		</table>
 		</div><div class="body"><style>

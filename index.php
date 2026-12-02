@@ -77,7 +77,7 @@ include_once 'connect.php';
                             <a href="/dang-nhap.php">Đăng Nhập</a>
                         </td>
                         <td>
-                                          <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/hfaysi616'); ?>" target="_blank">Box Zalo</a>
+                                          <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/lvulhxmnkraqeiy8jd5p'); ?>" target="_blank">Box Zalo</a>
                         </td>
                     </tr>
                 </table>
@@ -96,11 +96,11 @@ include_once 'connect.php';
 var url;
  function openWinjar() {
         url = window
-                .open(<?php echo json_encode($box_zalo_url ?? 'https://zalo.me/g/hfaysi616'); ?>, "_blank", "width=786, height=786");
+                .open(<?php echo json_encode($box_zalo_url ?? 'https://zalo.me/g/lvulhxmnkraqeiy8jd5p'); ?>, "_blank", "width=786, height=786");
     }
 	function openWinjad() {
         url = window
-                .open(<?php echo json_encode($box_zalo_url ?? 'https://zalo.me/g/hfaysi616'); ?>, "_blank", "width=786, height=786");
+                .open(<?php echo json_encode($box_zalo_url ?? 'https://zalo.me/g/lvulhxmnkraqeiy8jd5p'); ?>, "_blank", "width=786, height=786");
     }
 </script>
 <div id="columns" style="text-align:center; display:flex; justify-content:center; gap:20px; flex-wrap:wrap;">						

@@ -84,7 +84,7 @@
                             <a href="/dang-nhap.php">Đăng Nhập</a>
                         </td>
                         <td>
-                       <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/hfaysi616'); ?>" target="_blank">Box Zalo</a>
+                       <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/lvulhxmnkraqeiy8jd5p'); ?>" target="_blank">Box Zalo</a>
                         </td>
                     </tr>
                 </table>

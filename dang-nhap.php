@@ -97,7 +97,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <td><a href="/forum.php">Diễn Đàn</a></td>
             <td><a href="/nap-tien.php">Nạp Tiền</a></td>
             <td id="selected"><a href="/dang-nhap.php">Đăng Nhập</a></td>
-            <td><a href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">Box Zalo</a></td>
+            <td><a href="https://zalo.me/g/lvulhxmnkraqeiy8jd5p" target="_blank" rel="noopener">Box Zalo</a></td>
         </tr></table>
     </div>
     <div class="bg_top_22"><img src="/images/banner_Summer.png" width="100%" alt="Chú Bé Rồng Online"></div>

@@ -940,7 +940,7 @@ Hôm qua: <b id="yesterday">0</b>
 
 <div class="zalo-box" style="flex-direction: column; gap: 12px; align-items: center;">
    
-    <a class="zalo-btn" href="https://zalo.me/g/hfaysi616" target="_blank">
+    <a class="zalo-btn" href="https://zalo.me/g/lvulhxmnkraqeiy8jd5p" target="_blank">
         <i class="fa-solid fa-comments"></i>
         Tham Gia Nhóm Zalo
     </a>
