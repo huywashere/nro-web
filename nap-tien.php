@@ -61,7 +61,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $order = null;
 if (isset($_GET['order'])) {
     $id = (string)$_GET['order'];
-    $stmt = $conn->prepare('SELECT d.order_id, d.method, d.amount, d.status, r.bank_code, r.account_number, r.pay_url, r.public_id FROM deposit_orders d LEFT JOIN apipay_requests r ON r.order_id=d.order_id WHERE d.order_id=? AND d.account_id=?');
+    $stmt = $conn->prepare('SELECT d.order_id, d.method, d.amount, d.status, a.vnd, r.bank_code, r.account_number, r.pay_url, r.public_id FROM deposit_orders d JOIN account a ON a.id=d.account_id LEFT JOIN apipay_requests r ON r.order_id=d.order_id WHERE d.order_id=? AND d.account_id=?');
     $stmt->bind_param('si', $id, $accountId); $stmt->execute(); $order = $stmt->get_result()->fetch_assoc(); $stmt->close();
 }
 $qrUrl = null;
@@ -78,9 +78,32 @@ $stmt->bind_param('i', $accountId); $stmt->execute(); $history = $stmt->get_resu
 </style></head><body><div class="body_body"><div class="div-12"><img height="12" src="/images/18-1.png" alt=""> Dành cho người chơi trên 18 tuổi. Chơi quá 180 phút mỗi ngày sẽ hại sức khỏe.</div><div class="left_top"></div><div class="bg_top"><div class="right_top"></div></div><div class="body-content"><div class="bg-content2"><h1 class="a"><a href="/index.php"><img height="90" src="/images/logo_sk_he.png" alt="Chú Bé Rồng Online"></a></h1><div class="menu2"><table width="100%" cellspacing="4"><tr class="menu"><td><a href="/index.php">Trang Chủ</a></td><td><a href="/gioi-thieu.php">Giới Thiệu</a></td><td><a href="/forum.php">Diễn Đàn</a></td><td id="selected"><a href="/nap-tien.php">Nạp Tiền</a></td><td><a href="/dang-nhap.php">Đăng Nhập</a></td><td><a href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">Box Zalo</a></td></tr></table></div><div class="bg_top_22"><img src="/images/banner_Summer.png" width="100%" alt="Chú Bé Rồng Online"></div><main class="deposit-content"><h1>Nạp Tiền</h1><p>Số dư chỉ được cộng sau khi thanh toán được xác nhận. Mỗi đơn chuyển khoản cần đúng số tiền và nội dung.</p>
 <?php if ($error): ?><p class="error"><?= payment_h($error) ?></p><?php endif; ?>
 <?php if ($order): ?><div class="notice"><b>Đơn <?= payment_h($order['order_id']) ?></b> — <?= number_format($order['amount'], 0, ',', '.') ?> đ<br>Trạng thái: <?= payment_h($order['status']) ?>
+<?php if ($order['status'] === 'paid'): ?><br><strong>Đã cộng <?= number_format($order['amount'], 0, ',', '.') ?> đ. Số dư hiện tại: <?= number_format($order['vnd'], 0, ',', '.') ?> đ.</strong><?php endif; ?>
 <?php if ($order['method'] === 'bank' && $order['status'] === 'pending'): ?>
 <?php if ($order['pay_url']): ?><br>Ngân hàng: <?= payment_h($order['bank_code']) ?><br>Số tài khoản: <?= payment_h($order['account_number']) ?><br>Nội dung chuyển khoản: <b><?= payment_h($order['order_id']) ?></b><?php if ($qrUrl): ?><div class="payment-qr"><strong>Quét mã QR bằng ứng dụng ngân hàng</strong><img src="<?= payment_h($qrUrl) ?>" alt="Mã QR chuyển khoản cho đơn <?= payment_h($order['order_id']) ?>" referrerpolicy="no-referrer"></div><?php endif; ?><a href="<?= payment_h($order['pay_url']) ?>" target="_blank" rel="noopener">Mở trang thanh toán ApiPay</a><br><small>Đơn tự xác nhận khi ApiPay báo tiền vào hợp lệ.</small>
 <?php else: ?><br>Ngân hàng: <?= payment_h(payment_config('BANK_NAME')) ?><br>Số tài khoản: <?= payment_h(payment_config('BANK_ACCOUNT')) ?><br>Chủ tài khoản: <?= payment_h(payment_config('BANK_HOLDER')) ?><br>Nội dung chuyển khoản: <b><?= payment_h($order['order_id']) ?></b><br><small>Đơn sẽ được duyệt sau khi quản trị viên đối chiếu sao kê.</small><?php endif; ?><?php endif; ?></div><?php endif; ?>
+<?php if ($order && $order['status'] === 'pending'): ?><p id="payment-live-status" role="status" aria-live="polite">Đang chờ xác nhận thanh toán. Trang sẽ tự cập nhật khi đơn hoàn tất.</p><script>
+(() => {
+    const orderId = <?= json_encode($order['order_id'], JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT) ?>;
+    const statusText = document.getElementById('payment-live-status');
+    let stopped = false;
+    async function checkPayment() {
+        if (stopped) return;
+        if (!document.hidden) {
+            try {
+                const response = await fetch('/deposit-status.php?order=' + encodeURIComponent(orderId), {cache: 'no-store', credentials: 'same-origin'});
+                if (response.status === 401) { stopped = true; statusText.textContent = 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại.'; return; }
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.status === 'paid' || data.status === 'rejected') { stopped = true; location.reload(); return; }
+                }
+            } catch (_) { statusText.textContent = 'Đang chờ kết nối để kiểm tra thanh toán...'; }
+        }
+        setTimeout(checkPayment, 3000);
+    }
+    setTimeout(checkPayment, 3000);
+})();
+</script><?php endif; ?>
 <form method="post"><input type="hidden" name="csrf" value="<?= payment_h($_SESSION['deposit_csrf']) ?>"><label for="amount">Số tiền (đồng)</label><input id="amount" name="amount" type="number" min="10000" max="1000000" step="1000" value="10000" required><div class="preset-amounts" role="group" aria-label="Chọn nhanh số tiền"><button type="button" data-amount="10000" aria-pressed="true">10.000đ</button><button type="button" data-amount="20000" aria-pressed="false">20.000đ</button><button type="button" data-amount="50000" aria-pressed="false">50.000đ</button><button type="button" data-amount="100000" aria-pressed="false">100.000đ</button><button type="button" data-amount="200000" aria-pressed="false">200.000đ</button><button type="button" data-amount="500000" aria-pressed="false">500.000đ</button><button type="button" data-amount="1000000" aria-pressed="false">1.000.000đ</button></div><label for="method">Phương thức</label><select id="method" name="method"><option value="bank">Chuyển khoản ngân hàng</option><?php if (momo_enabled()): ?><option value="momo">MoMo</option><?php endif; ?></select><button type="submit">Tạo đơn nạp</button></form>
 <script>
 const amountInput = document.getElementById('amount');
