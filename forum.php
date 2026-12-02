@@ -10,7 +10,7 @@ if ($filter !== 'all') {
     if ($filter === 'mine' && !$is_logged_in) {
         $total_pages = 0;
     } else {
-        $where = $filter === 'mine' ? 'p.username = ?' : 'a.is_admin = 1';
+        $where = $filter === 'mine' ? 'p.username = ?' : "(p.ghimbai = 1 OR a.is_admin = 1 OR p.username = 'admin')";
         $stmt = $conn->prepare("SELECT COUNT(*) AS n FROM posts p LEFT JOIN account a ON a.username=p.username WHERE $where");
         if ($filter === 'mine') $stmt->bind_param('s', $account_username);
         $stmt->execute();
