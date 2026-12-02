@@ -1,435 +1,67 @@
 <?php
-require_once 'settings.php';
-require_once 'forum_data.php';
+require_once __DIR__ . '/settings.php';
+require_once __DIR__ . '/forum_data.php';
+function fh($value) { return htmlspecialchars((string)$value, ENT_QUOTES, 'UTF-8'); }
+$filter = $_GET['filter'] ?? 'all';
+if (!in_array($filter, ['all', 'mine', 'admin'], true)) $filter = 'all';
+$posts = array_merge($pinned_posts, $unpinned_posts);
+if ($filter !== 'all') {
+    $posts = [];
+    if ($filter === 'mine' && !$is_logged_in) {
+        $total_pages = 0;
+    } else {
+        $where = $filter === 'mine' ? 'p.username = ?' : 'a.is_admin = 1';
+        $stmt = $conn->prepare("SELECT COUNT(*) AS n FROM posts p LEFT JOIN account a ON a.username=p.username WHERE $where");
+        if ($filter === 'mine') $stmt->bind_param('s', $account_username);
+        $stmt->execute();
+        $total_pages = (int)ceil((int)$stmt->get_result()->fetch_assoc()['n'] / $posts_per_page);
+        $stmt->close();
+        $current_page = max(1, min($current_page, max(1, $total_pages)));
+        $offset = ($current_page - 1) * $posts_per_page;
+        $stmt = $conn->prepare("SELECT p.id,p.tieude,p.username,p.created_at,p.ghimbai,a.is_admin AS admin,pl.gender,pl.head FROM posts p LEFT JOIN account a ON a.username=p.username LEFT JOIN player pl ON pl.account_id=a.id WHERE $where ORDER BY p.ghimbai DESC,p.created_at DESC LIMIT $posts_per_page OFFSET $offset");
+        if ($filter === 'mine') $stmt->bind_param('s', $account_username);
+        $stmt->execute();
+        $result = $stmt->get_result();
+        while ($row = $result->fetch_assoc()) {
+            $row['avatar_url'] = get_post_avatar_url($row['admin'] ?? 0, $row['gender'] ?? 0, $row['head'] ?? 0, $row['ghimbai']);
+            $posts[] = $row;
+        }
+        $stmt->close();
+    }
+}
 $conn->close();
 ?>
-
-<!DOCTYPE html>
+<!doctype html>
 <html lang="vi">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Di&#7877;n &#272;&#224;n - Ch&#250; B&#233; R&#7891;ng Online</title>
-    <link rel="apple-touch-icon" href="/images/favicon-48x48.ico" />
-    <link rel="icon" href="/images/favicon-48x48.ico" type="image/x-icon" />
-    <link rel="shortcut icon" href="/images/favicon-48x48.ico" type="image/x-icon" />
-    <link rel="icon" href="/images/favicon-48x48.ico">
-    <link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="32x32">
-    <link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="64x64">
-    <link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="128x128">
-    <link rel="icon" type="image/png" href="/images/favicon-32x32.png" sizes="48x48">
-    <meta name="keywords" content="Chú Bé Rồng Online,ngoc rong mobile, game ngoc rong, game 7 vien ngoc rong, game bay vien ngoc rong" />
-    <meta name="description" content="Website chính thức của Chú Bé Rồng Online – Game Bay Vien Ngọc Rồng Mobile nhập vai trực tuyến trên máy tính và điện thoại về Game 7 Viên Ngọc Rồng hấp dẫn nhất hiện nay!" />
-    <meta http-equiv="refresh" content="600" />
-    <meta name="robots" content="INDEX,FOLLOW" />
-
-    <script src="https://code.jquery.com/jquery-3.6.0.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.css">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/toastr.js/latest/toastr.min.js"></script>
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/bootstrap-icons/1.10.5/font/bootstrap-icons.min.css">
-    <link rel="stylesheet" href="/view/static/css/template.css?v=1.10">
-    <link rel="stylesheet" href="/view/static/css/eff.css?v=1.01">
-    <link rel="stylesheet" href="/view/static/css/cherry-effect.css?v=2">
-    <link rel="stylesheet" href="/view/static/css/w3.css?v=1.01">
-    <link rel="stylesheet" href="/view/static/css/styleSheet.css?v=1.1">
-    <link rel="stylesheet" href="/view/static/css/forum.css?v=1.4">
-    <link rel="stylesheet" href="/view/static/css/site-fixes.css?v=7">
-	
-    <style>
-        #user-info {
-            display: inline-block;
-            min-width: 220px;
-            max-width: 360px;
-            padding: 10px 12px;
-            background: rgba(255, 255, 255, .16);
-            border: 1px solid rgba(255, 255, 255, .35);
-            border-radius: 8px;
-            box-sizing: border-box;
-            text-align: center;
-        }
-
-        #user-info .user-avatar {
-            display: block;
-            width: 58px;
-            height: 58px;
-            border-radius: 8px;
-            border: 2px solid rgba(255, 255, 255, .75);
-            background: #fff;
-            object-fit: cover;
-            margin: 0 auto 6px;
-        }
-
-        #user-info .user-details {
-            color: #fff;
-            font-weight: 700;
-            line-height: 1.6;
-            text-align: center;
-        }
-
-        #user-info .user-details span {
-            display: block;
-            text-align: center;
-        }
-
-        #user-info .account-actions {
-            display: flex;
-            justify-content: center;
-            gap: 8px;
-            flex-wrap: wrap;
-            margin-top: 8px;
-        }
-
-        #user-info .secondary-actions {
-            margin-top: 6px;
-        }
-
-        #user-info .account-actions a {
-            display: inline-block;
-            min-width: 104px;
-            padding: 5px 9px;
-            border: 1px solid #8a1d12;
-            border-radius: 5px;
-            background: linear-gradient(180deg, #e84a35 0%, #b7281d 100%);
-            color: #fff !important;
-            font-weight: 700;
-            text-decoration: none;
-            box-sizing: border-box;
-        }
-
-        #user-info .account-actions a:hover {
-            filter: brightness(1.08);
-        }
-
-        .box_inputboxx {
-            display: flex;
-            justify-content: center;
-            align-items: center;
-            text-align: center;
-            clear: both;
-        }
-        .ranking-widget { margin: 10px 12px 18px; text-align: center; }
-        .ranking-buttons { display: flex; justify-content: center; flex-wrap: wrap; gap: 8px; }
-        .ranking-buttons button { border: 1px solid #8a1d12; border-radius: 5px; background: linear-gradient(180deg, #e84a35, #b7281d); color: white; padding: 7px 10px; font: bold 12px Arial, sans-serif; cursor: pointer; }
-        .ranking-buttons button:hover, .ranking-buttons button[aria-pressed="true"] { background: #f16816; border-color: #b8420d; }
-        .ranking-result:not(:empty) { margin-top: 10px; border: 1px solid #d5883b; border-radius: 7px; background: #fff1d3; padding: 10px; text-align: left; color: #4b2817; }
-        .ranking-result h3 { margin: 0 0 9px; color: #d94c13; font-size: 18px; }
-        .ranking-scroll { overflow-x: auto; }
-        .ranking-table { width: 100%; border-collapse: collapse; font-size: 12px; }
-        .ranking-table th, .ranking-table td { padding: 8px 6px; border-bottom: 1px solid #e2b780; text-align: left; }
-        .ranking-table th { background: #ffca84; }
-        .ranking-table tr:nth-child(even) { background: #fff8e9; }
-        .ranking-table td:first-child { font-weight: bold; color: #b8420d; }
-    </style>
-</head>
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Diễn đàn - Chú Bé Rồng Online</title>
+<link rel="icon" href="/images/favicon-32x32.png">
+<link rel="stylesheet" href="/view/static/css/forum-modern.css?v=1"></head>
 <body>
-    <div class="snowEffect">
-        <canvas id="snowcanvas" height="100%" width="100%"></canvas>
-    </div>
-
-    <div style="position: relative;" class="body_body">
-        <a href="#" id="backTop"><img id='backTopimg' src='/images/favicon-32x32.png' alt='top' /> </a>
-
-        <div class="div-12">
-            <img height=12 src="/images/18-1.png" style="vertical-align: middle;" />
-            <span style="vertical-align: middle;">Dành cho người chơi trên 18 tuổi. Chơi quá 180 phút mỗi ngày sẽ hại sức khỏe.
-            </span>
-        </div>
-        <div class="left_top"></div>
-        <div class="bg_top">
-            <div class="right_top"></div>
-        </div>
-        <div class="body-content">
-            <div class="bg-content2">
-                <h1 class="a">
-                    <a href="/" title="game bảy viên Chú Bé Rồng Online">
-                        <img height=90 src="/images/logo-tet-2026.png" alt="game bảy viên Chú Bé Rồng Online" /></a>
-                </h1>
-                <div id="top">
-                    <div class="link-more">
-                        <div class="h">
-                            <div class="bg_noel"></div>
-                            <div class="menu2">
-                                <table width="100%" cellspacing="4">
-                                    <tr class="menu">
-                                        <td>
-                                            <a href="/index.php">Trang Chủ</a>
-                                        </td>
-                                        <td>
-                                            <a href="/gioi-thieu.php">Giới Thiệu</a>
-                                        </td>
-                                        <td>
-                                            <a href="/forum.php" title="Diễn Đàn">Diễn Đàn</a>
-                                        </td>
-                                        <td>
-                                            <a href="/nap-tien.php">Nạp Tiền</a>
-                                        </td>
-                                        <td>
-                                            <a href="/dang-nhap.php">Đăng Nhập</a>
-                                        </td>
-                                        <td>
-                                                    <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/hfaysi616'); ?>" target="_blank">Box Zalo</a>
-                                        </td>
-                                    </tr>
-                                </table>
-                            </div>
-
-                            <script>
-                                document.addEventListener("DOMContentLoaded", function() {
-                                    var currentUrl = window.location.pathname;
-                                    document.querySelectorAll(".menu a").forEach(function(link) {
-                                        if (link.getAttribute("href") === currentUrl) {
-                                            document.querySelector("#selected")?.removeAttribute("id");
-                                            link.parentElement.id = "selected";
-                                        }
-                                    });
-                                });
-                            </script>
-                            <div class="body">
-                                <div class="box_inputboxx" style="width:100%">
-    <?php if ($is_logged_in): ?>
-        <div id="user-info" style="color:white; text-align:center;">
-            <img src="<?php echo htmlspecialchars($user_avatar); ?>" alt="Avatar" class="user-avatar">
-            <div class="user-details">
-                <span>Xin chào: <?php echo htmlspecialchars($display_player_name); ?></span>
-                <span style="white-space: nowrap; color: yellow; font-weight: bold;">Số dư: <?php echo number_format($user_vnd); ?> VND</span>
-                <div class="account-actions">
-                    <a href="#" onclick="return false;">Đổi mật khẩu</a>
-                    <a href="/admin/logout.php">Đăng xuất</a>
-                </div>
-                <div class="account-actions secondary-actions">
-                    <a href="/nap-tien.php">Nạp tiền</a>
-                </div>
-
-                <div class="center-buttons">
-    <div style="display: flex; justify-content: center; align-items: center; margin-top: 5px;">
-        <!-- <a href="/app/nap-vang" style="color: cyan; transform: translateX(-21px); display: inline-block;">Nạp Vàng</a>
-        <a href="/app/nap-ngoc" style="color: cyan; margin-left: 0px;">Nạp Tiền</a> -->
-    </div>
-</div>
-        </div>
-        </div>
-<?php else: ?>
-    <div id="auth-buttons" class="box_button_login" style="width:100%; text-align:center; display: flex; justify-content: center; gap: 15px; flex-wrap: wrap;">
-        <a class="w3-button w3-red w3-small w3-hover-green" href="/dang-ky.php">Đăng Ký</a>
-        <a class="w3-button w3-red w3-small w3-hover-green" href="/dang-nhap.php">Đăng Nhập</a>
-    </div>
-    <?php endif; ?>
-</div>
-<section class="ranking-widget" aria-label="Bảng xếp hạng">
-    <div class="ranking-buttons">
-        <button type="button" data-ranking="sm" aria-pressed="false">Top Sức Mạnh</button>
-        <button type="button" data-ranking="nap" aria-pressed="false">Top Nạp</button>
-        <button type="button" data-ranking="task" aria-pressed="false">Top Nhiệm Vụ</button>
-    </div>
-    <div id="ranking-result" class="ranking-result" aria-live="polite"></div>
-</section>
-<script>
-document.querySelectorAll('[data-ranking]').forEach(function (button) {
-    button.addEventListener('click', async function () {
-        const result = document.getElementById('ranking-result');
-        const type = button.dataset.ranking;
-        if (button.getAttribute('aria-pressed') === 'true') {
-            result.innerHTML = '';
-            button.setAttribute('aria-pressed', 'false');
-            return;
-        }
-        document.querySelectorAll('[data-ranking]').forEach(function (item) { item.setAttribute('aria-pressed', 'false'); });
-        button.setAttribute('aria-pressed', 'true');
-        result.textContent = 'Đang tải bảng xếp hạng...';
-        try {
-            const response = await fetch('/forum_rankings.php?type=' + encodeURIComponent(type));
-            if (!response.ok) throw new Error('Không tải được bảng xếp hạng.');
-            if (button.getAttribute('aria-pressed') === 'true') result.innerHTML = await response.text();
-        } catch (error) {
-            if (button.getAttribute('aria-pressed') === 'true') result.textContent = error.message;
-        }
-    });
-});
-</script>
-
-
-                                <br>
-
-                                <?php if (!$is_logged_in): ?>
-                                <div id="box_login_ads">
-    <div id="columns" style="text-align:center">
-        <figure>
-            <a href="/tai-game.php#java" title="Chưa có bản Java client"> <img height="35" src="/images/jar.png" alt="Thông tin bản Java"></a>
-            <br>
-            </a>
-            <figcaption>
-                <span style="color:rgb(209, 9, 50);">Chưa có</span> <a href="#" onclick="if (!window.__cfRLUnblockHandlers) return false; openWinjad()" title="CHÚ BÉ RỒNG ONLINE" target="_blank" data-cf-modified-6e49640f1ec245fe06a7b8fa-="">
-                </a>
-                <br> <br>
-            </figcaption>
-        </figure>
-
-        <!-- <figure>
-            <a href="/tai-game.php" title="CHÚ BÉ RỒNG ONLINE">
-                <img height="35" src="/images/android.png" alt="CHÚ BÉ RỒNG ONLINE">
-            </a>
-            <figcaption><span style="color:rgb(209, 9, 50);">244</span>
-                <br>
-                <a href="/?c=huong-dan"></a>
-            </figcaption>
-        </figure> -->
-
-        <figure>
-            <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Android.apk" title="Tải APK Android">
-                <img height="35" src="/images/play.png" alt="Tải bản Android">
-            </a>
-            <figcaption><span style="color:rgb(209, 9, 50);">APK 42 MB</span>
-                <br> <br>
-            </figcaption>
-        </figure>
-
-        <figure>
-            <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Windows.zip" title="Tải bản Windows ZIP">
-                <img height="35" src="/images/pc.png" alt="Tải bản Windows">
-            </a>
-            <figcaption><span style="color:rgb(209, 9, 50);">ZIP 49 MB</span>
-                <br> <br>
-            </figcaption>
-        </figure>
-
-        <figure>
-            <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-iOS.ipa" title="Tải iOS IPA (cài qua Sideloadly/AltStore)">
-                <img style="margin-bottom:0px" height="35" src="/images/ip.png" alt="Tải bản iOS IPA">
-            </a>
-            <figcaption>
-                <a href="/tai-game.php#ios">IPA 30,7 MB</a> <br> <br>
-            </figcaption>
-        </figure>
-        <figure>
-            <!-- <a href="/Users/Payments" title="CHÚ BÉ RỒNG ONLINE">
-                <img src="/images/napngoc.png" height="35">
-            </a> -->
-            <!-- <figcaption>Nạp Ngọc</figcaption> </figure> -->
-
-                                </div>
-                                </div>
-                                <?php endif; ?>
-                                            <div class="body">
-                                                <div id="box_forums" class="beta_test">
-                                                    <div class="box_list_chuyenmuc">
-                                                        <?php if (!empty($pinned_posts)) : ?>
-                                                            <div id="stick">
-                                                                <?php foreach ($pinned_posts as $post) : ?>
-                                                                    <div class="forum-post-item">
-                                                                        <div class="post-avatar-wrapper">
-                                                                            <img src="<?php echo htmlspecialchars($post['avatar_url']); ?>" alt="Post Avatar">
-                                                                        </div>
-                                                                        <div class="post-content">
-                                                                            <a class="post-title-link" href="bai-viet.php?id=<?php echo htmlspecialchars($post['id']); ?>" title="<?php echo htmlspecialchars($post['tieude']); ?>">
-                                                                                <?php echo htmlspecialchars($post['tieude']); ?> <img src="/images/gif/hot.gif" class="hot-icon" alt="Hot">
-                                                                            </a>
-                                                                            <div class="post-meta-info">
-                                                                                bởi <a href="javascript:void(0)"><?php echo htmlspecialchars($post['username']); ?></a>
-                                                                                <span style="color:red">☆</span>
-                                                                                <i>
-                                                                                    <?php echo date_format(date_create($post['created_at']), 'd/m/Y H:i'); ?>
-                                                                                </i>
-                                                                            </div>
-                                                                        </div>
-                                                                    </div>
-                                                                <?php endforeach; ?>
-                                                            </div>
-                                                            <br>
-                                                        <?php endif; ?>
-
-                                                        <?php if (!empty($unpinned_posts)) : ?>
-                                                            <?php foreach ($unpinned_posts as $post) : ?>
-                                                                <div class="forum-post-item">
-                                                                    <div class="post-avatar-wrapper">
-                                                                        <img src="<?php echo htmlspecialchars($post['avatar_url']); ?>" alt="User Avatar">
-                                                                    </div>
-                                                                    <div class="post-content">
-                                                                        <a class="post-title-link" href="bai-viet.php?id=<?php echo htmlspecialchars($post['id']); ?>" title="<?php echo htmlspecialchars($post['tieude']); ?>">
-                                                                            <?php echo htmlspecialchars($post['tieude']); ?>
-                                                                        </a>
-                                                                        <div class="post-meta-info">
-                                                                            bởi <a href="javascript:void(0)"><?php echo htmlspecialchars($post['username']); ?></a>
-                                                                            <span style="color:red">☆</span>
-                                                                            <i>
-                                                                                <?php echo date_format(date_create($post['created_at']), 'd/m/Y H:i'); ?>
-                                                                            </i>
-                                                                        </div>
-                                                                    </div>
-                                                                </div>
-                                                            <?php endforeach; ?>
-                                                        <?php endif; ?>
-
-                                                        <?php if ($total_pages > 1) : ?>
-                                                        <div class="pagination-container">
-                                                            <div class="pagination">
-                                                                <?php for ($i = 1; $i <= $total_pages; $i++) : ?>
-                                                                    <a href="?page=<?php echo $i; ?>" class="pagination-item <?php echo ($i == $current_page) ? 'active' : ''; ?>"><?php echo $i; ?></a>
-                                                                <?php endfor; ?>
-                                                            </div>
-                                                        </div>
-                                                        <?php endif; ?>
-                                                    </div>
-                                                    <br>
-                                                    <div class="bg_tree"></div>
-                                                    <div class="foot_bg"></div>
-                                                    <div class="left_b_bottom">
-                                                        <div class="right_b_bottom">
-                                                            <div class="footer">
-                                                                <div class="left_bottom"></div>
-                                                                <div class="right_bottom"></div>
-                                                            </div>
-                                                        </div>
-                                                    </div>
-                                                    <div class="copyright" style="line-height: 13px">
-                                                        <p>Giấy phép thiết lập Mạng Xã Hội trên mạng số: 374/GP-BTTTT <br><br>do Bộ Thông Tin và Truyền Thông cấp ngày: 07/08/2015</p>
-                                                        Bản Quyền thuộc về Tuổi Thơ
-                                        </div>
-                                            <script src="/view/static/js/animation.js?v5" type="text/javascript"></script>
-                                            <script src="/view/static/js/rocket-loader.min.js" data-cf-settings="3248e74b3f0d3f240922716b-|49" defer></script>
-                                            <script>
-                                                $(document).ready(function() {
-                                                    var lastPostTime = 0;
-                                                    $("form[name='loginform'], form[name='registerform']").submit(function(event) {
-                                                        event.preventDefault();
-                                                        var now = Date.now();
-                                                        if (now - lastPostTime < 10000) {
-                                                            var secondsLeft = Math.ceil((10000 - (now - lastPostTime)) / 1000);
-                                                            $("#comment_error").css("color", "red").text("Bạn chỉ có thể post mỗi 10 giây. Vui lòng chờ " + secondsLeft + " giây.");
-                                                            return;
-                                                        }
-
-                                                        var form = $(this);
-                                                        var formData = form.serialize();
-                                                        var action = form.attr("id");
-                                                        var csrfToken = $("#csrf_token").val();
-
-                                                        formData += '&csrf_token=' + csrfToken + '&action=' + action;
-
-                                                        $.post("/Api/Auth", formData)
-                                                            .done(function(response) {
-                                                                if (response.status === "success") {
-                                                                    $("#comment_error").css("color", "green").text(response.message);
-                                                                    lastPostTime = Date.now();
-                                                                    if ($("#authModal").length) {
-                                                                        $("#authModal").modal("hide");
-                                                                    }
-                                                                    setTimeout(function() {
-                                                                        window.location.reload();
-                                                                    }, 2000);
-                                                                } else {
-                                                                    $("#comment_error").css("color", "red").text(response.message);
-                                                                }
-                                                            })
-                                                            .fail(function(jqXHR) {
-                                                                var errorMessage = (jqXHR.responseJSON && jqXHR.responseJSON.message) || "Vui lòng thử lại trong ít phút nữa.";
-                                                                $("#comment_error").css("color", "red").text(errorMessage);
-                                                            });
-                                                    });
-                                                });
-                                                function showTab(tab) {
-                                                }
-                                            </script>
-</body>
-</html>
-
-
+<header class="topbar"><nav class="topbar-inner" aria-label="Điều hướng chính">
+<a class="brand" href="/"><img src="/images/logo-tet-2026.png" alt="Chú Bé Rồng Online"></a>
+<a href="/">TRANG CHỦ</a><a href="/gioi-thieu.php">GIỚI THIỆU</a><a class="selected" href="/forum.php" aria-current="page">DIỄN ĐÀN</a><a href="/nap-tien.php">NẠP TIỀN</a><a href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">BOX ZALO</a>
+</nav></header>
+<div class="page">
+<div class="hero"><img src="/images/home-banner.png" alt="Thế giới Chú Bé Rồng"><a href="<?= $is_logged_in ? '#bai-viet' : '/dang-nhap.php' ?>"><?= $is_logged_in ? 'XEM BÀI VIẾT' : 'ĐĂNG NHẬP' ?></a></div>
+<div class="columns"><main id="bai-viet">
+<div class="forum-tabs"><a class="active" href="/forum.php">Diễn Đàn</a><a href="/forum.php?filter=mine">Bài của tôi</a><a href="/forum.php?filter=admin">Bài của Admin</a></div>
+<div class="feed-filters"><a class="<?= $filter==='all'?'active':'' ?>" href="/forum.php">Tất cả bài đăng</a><a class="<?= $filter==='mine'?'active':'' ?>" href="/forum.php?filter=mine">Bài của tôi</a><a class="<?= $filter==='admin'?'active':'' ?>" href="/forum.php?filter=admin">Bài của Admin</a><span>Mới nhất</span></div>
+<?php if (!$posts): ?><div class="empty"><?= $filter==='mine' && !$is_logged_in ? 'Đăng nhập để xem bài viết của bạn.' : 'Chưa có bài viết.' ?></div><?php endif; ?>
+<?php foreach ($posts as $post): ?><article class="post">
+<?php if (!empty($post['ghimbai'])): ?><span class="pin">⚑ GHIM BỞI ADMIN</span><?php endif; ?>
+<div class="post-author"><img src="<?= fh($post['avatar_url']) ?>" alt=""><div><strong><?= fh($post['username']) ?></strong><small>• <?= fh(date('d/m/Y H:i', strtotime($post['created_at']))) ?></small></div></div>
+<h2><a href="/bai-viet.php?id=<?= (int)$post['id'] ?>"><?= fh($post['tieude']) ?></a></h2>
+<div class="post-foot"><a href="/bai-viet.php?id=<?= (int)$post['id'] ?>">♧ Thích</a><a href="/bai-viet.php?id=<?= (int)$post['id'] ?>">◯ Bình luận</a><a class="read" href="/bai-viet.php?id=<?= (int)$post['id'] ?>">Xem bài viết →</a></div>
+</article><?php endforeach; ?>
+<?php if ($total_pages > 1): ?><nav class="pagination" aria-label="Trang bài viết"><?php for ($i=1; $i<=$total_pages; $i++): ?><a class="<?= $i===$current_page?'active':'' ?>" href="?<?= http_build_query(['filter'=>$filter,'page'=>$i]) ?>"><?= $i ?></a><?php endfor; ?></nav><?php endif; ?>
+</main><aside>
+<section class="panel"><h3>↪ <?= $is_logged_in ? 'TÀI KHOẢN' : 'ĐĂNG NHẬP HỆ THỐNG' ?></h3>
+<?php if ($is_logged_in): ?><div class="account"><img src="<?= fh($user_avatar) ?>" alt=""><div><strong><?= fh($display_player_name ?: $account_username) ?></strong><small>Số dư: <?= number_format((float)$user_vnd,0,',','.') ?> VND</small></div></div><a class="button coral" href="/nap-tien.php">Nạp tiền</a><a class="button light" href="/admin/logout.php">Đăng xuất</a>
+<?php else: ?><a class="button coral" href="/dang-nhap.php">↪ Đăng nhập</a><div class="button-row"><a class="button light" href="/dang-ky.php">Đăng ký</a><a class="button light" href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">Trợ giúp</a></div><?php endif; ?></section>
+<section class="panel"><h3>♧ TẢI GAME ĐA NỀN TẢNG</h3><a class="button dark" href="/tai-game.php#pc">Tải phiên bản PC (Windows)</a><div class="button-row"><a class="button green" href="/tai-game.php#android">Android (APK)</a><a class="button blue" href="/tai-game.php#ios">iPhone (iOS)</a></div><a class="button orange" href="/tai-game.php#java">Java (J2ME)</a></section>
+<section class="panel"><h3>HỆ THỐNG HỖ TRỢ</h3><p>Bạn gặp vấn đề? Hãy liên hệ với đội ngũ quản trị viên.</p><a class="button coral" href="https://zalo.me/g/hfaysi616" target="_blank" rel="noopener">Chat với Admin</a></section>
+<section class="panel"><h3>BẢNG XẾP HẠNG</h3><div class="button-row"><button data-ranking="sm">Sức mạnh</button><button data-ranking="nap">Top nạp</button><button data-ranking="task">Nhiệm vụ</button></div><div id="ranking-result" aria-live="polite"></div></section>
+</aside></div></div>
+<script>document.querySelectorAll('[data-ranking]').forEach(b=>b.addEventListener('click',async()=>{let box=document.getElementById('ranking-result');box.textContent='Đang tải...';try{let r=await fetch('/forum_rankings.php?type='+encodeURIComponent(b.dataset.ranking));if(!r.ok)throw Error();box.innerHTML=await r.text()}catch(e){box.textContent='Không tải được bảng xếp hạng.'}}));</script>
+</body></html>
