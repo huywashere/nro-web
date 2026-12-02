@@ -22,7 +22,7 @@ $release = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12
 <body><main>
     <p><a href="/forum.php">← Về trang chủ</a></p>
     <h1>Tải game Ngọc Rồng 2</h1>
-    <p>Cả 3 bản Windows, Android và iOS dưới đây đã được kiểm tra trỏ về cùng máy chủ <code>180.93.36.20:14445</code> và dùng chung cơ sở dữ liệu tài khoản, nhân vật và tiến trình trên máy chủ game.</p>
+    <p>Cả 3 bản Windows, Android và iOS dưới đây đã được đồng bộ trỏ về cùng một máy chủ game chính thức và dùng chung cơ sở dữ liệu tài khoản, nhân vật và tiến trình.</p>
     <div class="cards">
         <article><h2>Windows</h2><p>Giải nén toàn bộ tệp ZIP, sau đó chạy <code>Ngọc Rồng 2/Nro2.online.exe</code>.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2-online-Windows.zip', ENT_QUOTES) ?>">Tải bản Windows</a><p>49,3 MB</p></article>
         <article><h2>Android</h2><p>Tải APK và cài đặt trên thiết bị Android.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2-online-Android.apk', ENT_QUOTES) ?>">Tải bản Android</a><p>42,1 MB</p></article>
