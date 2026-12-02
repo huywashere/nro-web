@@ -1,11 +1,5 @@
 <?php
-if (session_status() === PHP_SESSION_NONE) {
-    session_start();
-}
 include_once 'connect.php';
-require_once __DIR__ . '/security_lib.php';
-$feedbackCsrf = security_csrf_token('feedback_csrf');
-$loggedUsername = trim((string)($_SESSION['username'] ?? ''));
 ?>
 <!DOCTYPE html>
 <html lang="vi">
@@ -36,27 +30,6 @@ $loggedUsername = trim((string)($_SESSION['username'] ?? ''));
     <link rel="stylesheet" href="/view/static/css/site-fixes.css?v=9">
     <script src="/view/static/js/side-network.js?v=2" defer></script>
     <script src="/view/static/js/animation.js?v7" type="text/javascript"></script>
-    <style>
-        .home-quick-links { display: flex; justify-content: center; gap: 10px; flex-wrap: wrap; margin: 12px auto 4px; }
-        .home-quick-btn { display: inline-block; padding: 7px 14px; border-radius: 6px; background: #d64d00; color: #fff !important; font-weight: bold; font-size: 12px; text-decoration: none; border: 1px solid #9d3400; }
-        .home-quick-btn.alt { background: #6b3300; border-color: #462000; }
-        .home-quick-btn:hover { filter: brightness(1.08); }
-        .home-fb-form { max-width: 620px; margin: 4px auto; text-align: left; }
-        .home-fb-kinds { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 10px; }
-        .home-fb-kind { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 8px; border: 1px solid #d5883b; border-radius: 6px; background: #fff3d5; cursor: pointer; font-weight: bold; font-size: 13px; color: #4b2817; }
-        .home-fb-kind input { width: auto; margin: 0; }
-        .home-fb-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 10px; }
-        .home-fb-field { margin-bottom: 10px; }
-        .home-fb-field label { display: block; font-weight: bold; font-size: 12px; margin-bottom: 4px; color: #4b2817; }
-        .home-fb-field input, .home-fb-field select, .home-fb-field textarea { box-sizing: border-box; width: 100%; padding: 8px 10px; border: 1px solid #b56b2e; border-radius: 5px; background: #fff8e9; font: inherit; font-size: 13px; color: #3d210f; }
-        .home-fb-field textarea { min-height: 88px; resize: vertical; }
-        .home-fb-submit { width: 100%; padding: 9px 14px; border: 1px solid #a83900; border-radius: 6px; background: #e85213; color: #fff; font-weight: bold; font-size: 13px; cursor: pointer; }
-        .home-fb-submit:hover { background: #cf440a; }
-        .home-fb-status { margin-top: 10px; padding: 9px 12px; border-radius: 6px; font-size: 13px; display: none; line-height: 1.5; }
-        .home-fb-status.ok { display: block; background: #e4f8e7; color: #195d2b; border: 1px solid #9bd8a5; }
-        .home-fb-status.err { display: block; background: #ffe4e4; color: #9c1f1f; border: 1px solid #efb4b4; }
-        @media (max-width: 520px) { .home-fb-row, .home-fb-kinds { grid-template-columns: 1fr; } }
-    </style>
 </head>
 <body>
     <div class="snowEffect">
@@ -172,54 +145,7 @@ var url;
 			<span style="color:rgb(209, 9, 50);"><a href="/app/index.php?for=event&do=report&p=0&sz=15">Báo Lỗi thẻ</a></span></figcaption>	
 	</figure>
    -->
-</div>                    <div class="home-quick-links">
-                        <a class="home-quick-btn" href="#bao-loi-gop-y">🐛 Báo lỗi / Góp ý</a>
-                        <a class="home-quick-btn alt" href="/dang-bai.php">✍️ Viết bài diễn đàn</a>
-                    </div>
-                    <div id="columns" class="text-center"> </div>
-                </div>
-            </div>
-            <div class="bg-content" id="bao-loi-gop-y">
-                <div>
-                    <div class="title">
-                        <h4>Báo Lỗi &amp; Góp Ý</h4>
-                    </div>
-                    <div class="content">
-                        <p style="margin-top:0;">Gặp lỗi trong game/website hoặc có ý tưởng mới? Hãy gửi trực tiếp tại đây để Admin tiếp nhận nhanh nhất.</p>
-                        <form id="homeFeedbackForm" class="home-fb-form" method="post" action="/bao-loi-gop-y.php">
-                            <input type="hidden" name="csrf" value="<?php echo htmlspecialchars($feedbackCsrf, ENT_QUOTES, 'UTF-8'); ?>">
-                            <div class="home-fb-kinds">
-                                <label class="home-fb-kind"><input type="radio" name="kind" value="bug" checked> 🐛 Báo lỗi</label>
-                                <label class="home-fb-kind"><input type="radio" name="kind" value="feedback"> 💡 Góp ý</label>
-                            </div>
-                            <div class="home-fb-row">
-                                <div class="home-fb-field">
-                                    <label for="homeFbPlatform">Nền tảng</label>
-                                    <select id="homeFbPlatform" name="platform">
-                                        <option value="Windows">Windows (PC)</option>
-                                        <option value="Android">Android (APK)</option>
-                                        <option value="iOS">iPhone / iPad (iOS)</option>
-                                        <option value="Website">Website</option>
-                                        <option value="Khác">Khác</option>
-                                    </select>
-                                </div>
-                                <div class="home-fb-field">
-                                    <label for="homeFbContact">Tài khoản / Tên nhân vật</label>
-                                    <input id="homeFbContact" name="contact" type="text" maxlength="50" value="<?php echo htmlspecialchars($loggedUsername, ENT_QUOTES, 'UTF-8'); ?>" placeholder="Không bắt buộc">
-                                </div>
-                            </div>
-                            <div class="home-fb-field">
-                                <label for="homeFbTitle">Tiêu đề ngắn</label>
-                                <input id="homeFbTitle" name="title" type="text" minlength="5" maxlength="100" placeholder="VD: Lỗi kẹt map / Góp ý tăng tỉ lệ..." required>
-                            </div>
-                            <div class="home-fb-field">
-                                <label for="homeFbContent">Nội dung chi tiết</label>
-                                <textarea id="homeFbContent" name="content" minlength="10" maxlength="2000" placeholder="Mô tả rõ thao tác, tên NPC/map bị lỗi hoặc ý kiến đóng góp của bạn..." required></textarea>
-                            </div>
-                            <button id="homeFbSubmit" class="home-fb-submit" type="submit">Gửi Báo Lỗi / Góp Ý</button>
-                            <div id="homeFbStatus" class="home-fb-status" role="status" aria-live="polite"></div>
-                        </form>
-                    </div>
+</div>                    <div id="columns" class="text-center"> </div>
                 </div>
             </div>
             <div class="bg-content">
@@ -372,43 +298,6 @@ var url;
         });
 
     })(jQuery);
-</script>
-<script>
-(function () {
-    const form = document.getElementById('homeFeedbackForm');
-    const btn = document.getElementById('homeFbSubmit');
-    const statusBox = document.getElementById('homeFbStatus');
-    if (!form || !btn || !statusBox) return;
-    form.addEventListener('submit', async function (event) {
-        event.preventDefault();
-        statusBox.className = 'home-fb-status';
-        statusBox.textContent = '';
-        btn.disabled = true;
-        btn.textContent = 'Đang gửi...';
-        try {
-            const response = await fetch('/bao-loi-gop-y.php', {
-                method: 'POST',
-                headers: { 'Accept': 'application/json', 'X-Requested-With': 'fetch' },
-                body: new FormData(form)
-            });
-            const result = await response.json();
-            if (response.ok && result.status === 'success') {
-                form.reset();
-                statusBox.className = 'home-fb-status ok';
-                statusBox.textContent = result.message || 'Đã tiếp nhận phản hồi thành công!';
-            } else {
-                statusBox.className = 'home-fb-status err';
-                statusBox.textContent = result.message || 'Không gửi được phản hồi. Vui lòng kiểm tra lại.';
-            }
-        } catch (err) {
-            statusBox.className = 'home-fb-status err';
-            statusBox.textContent = 'Lỗi kết nối máy chủ. Vui lòng thử lại sau.';
-        } finally {
-            btn.disabled = false;
-            btn.textContent = 'Gửi Báo Lỗi / Góp Ý';
-        }
-    });
-})();
 </script>
 <script src="/cdn-cgi/scripts/7d0fa10a/cloudflare-static/rocket-loader.min.js" data-cf-settings="09944df4cd4f5d04eb164296-|49" defer></script></body>
 

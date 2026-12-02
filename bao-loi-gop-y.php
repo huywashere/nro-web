@@ -217,7 +217,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                     <textarea id="fbContent" name="content" minlength="10" maxlength="2000" placeholder="Mô tả rõ lỗi gặp phải (map, NPC, thao tác...) hoặc nội dung góp ý của bạn..." required><?= payment_h($content) ?></textarea>
                     <button class="fb-btn" type="submit">Gửi Báo Lỗi / Góp Ý</button>
                 </form>
-                <p style="text-align:center;margin:14px 0 0;font-size:13px;"><a href="/" style="color:#9b430d;font-weight:bold;">← Quay lại trang chủ</a></p>
+                <p style="text-align:center;margin:14px 0 0;font-size:13px;"><a href="/forum.php" style="color:#9b430d;font-weight:bold;">← Quay lại diễn đàn</a> &bull; <a href="/" style="color:#9b430d;font-weight:bold;">Trang chủ</a></p>
             </div>
         </main>
     </div></div>
