@@ -71,7 +71,7 @@ usort($topTask, fn($a,$b)=>($b['main'] <=> $a['main']) ?: ($b['sub'] <=> $a['sub
 $topTask = array_slice($topTask,0,20);
 
 $topNap = [];
-$res = $conn->query("SELECT p.name, p.gender, a.tongnap FROM player p JOIN account a ON p.account_id = a.id");
+$res = $conn->query("SELECT p.name, p.gender, a.tongnap FROM player p JOIN account a ON p.account_id = a.id WHERE a.tongnap > 0");
 while($row = $res->fetch_assoc()){
     $topNap[] = $row;
 }
@@ -310,13 +310,13 @@ document.addEventListener('DOMContentLoaded', () => {
 </div>
 
 <div id="nap" class="tab">
-<div class="title">💰 BXH Tiết Kiệm</div>
+<div class="title">💰 BXH Nạp</div>
 <table class="table">
 <tr><th>TOP</th><th>Tổng</th><th></th></tr>
 <?php foreach ($topNap as $i=>$p): ?>
 <tr class="<?= 'top'.$i ?>">
-<td class="name"><?= ($i+1)."." ?> <?= $p['name'] ?></td>
-<td><?= number_format($p['tongnap'] / 10) ?></td>
+<td class="name"><?= ($i+1)."." ?> <?= htmlspecialchars((string)$p['name'], ENT_QUOTES | ENT_SUBSTITUTE, 'UTF-8') ?></td>
+<td><?= number_format((int)$p['tongnap'], 0, ',', '.') ?> đ</td>
 <td><div class="avatar"><img src="<?= getAvatar($p['gender']) ?>"></div></td>
 </tr>
 <?php endforeach; ?>
