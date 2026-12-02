@@ -6,7 +6,7 @@ require_once __DIR__ . "/../payment_lib.php";
 require_once __DIR__ . '/../security_lib.php';
 
 // ===== CHECK ADMIN =====
-$user = security_require_admin($conn);
+$user = security_require_admin($conn, $_SERVER['REQUEST_METHOD'] === 'POST');
 $accountCsrf = security_csrf_token('admin_account_csrf');
 
 // ===== HANDLE SAVE =====

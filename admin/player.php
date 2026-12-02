@@ -4,7 +4,7 @@ require_once "../config.php";
 require_once __DIR__ . '/../security_lib.php';
 
 // 1. Kiểm tra quyền Admin
-security_require_admin($conn);
+security_require_admin($conn, $_SERVER['REQUEST_METHOD'] === 'POST');
 $playerCsrf = security_csrf_token('admin_player_csrf');
 
 // --- PHẦN XỬ LÝ AJAX (SỬA LẠI CẤU TRÚC ĐỂ KHÔNG BỊ LỖI KẾT NỐI) ---
