@@ -6,6 +6,9 @@ function payment_h($value) { return htmlspecialchars((string)$value, ENT_QUOTES 
 function apipay_enabled() {
     return payment_config('APIPAY_ACCESS_KEY') !== '' && payment_config('APIPAY_SECRET_KEY') !== '' && payment_config('APIPAY_BANK_PUBLIC_ID') !== '' && payment_config('APIPAY_WEBHOOK_SECRET') !== '';
 }
+function momo_enabled(): bool {
+    return payment_config('MOMO_PARTNER_CODE') !== '' && payment_config('MOMO_ACCESS_KEY') !== '' && payment_config('MOMO_SECRET_KEY') !== '';
+}
 function apipay_create_request(string $orderId, int $amount): array {
     $auth = base64_encode(payment_config('APIPAY_ACCESS_KEY') . ':' . payment_config('APIPAY_SECRET_KEY'));
     $payload = json_encode(['bankPublicId' => payment_config('APIPAY_BANK_PUBLIC_ID'), 'amount' => (string)$amount, 'content' => $orderId], JSON_THROW_ON_ERROR);

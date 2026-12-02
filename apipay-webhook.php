@@ -11,15 +11,23 @@ if (!empty($payload['sandbox']) || !empty($payload['liveTest']) || ($payload['ev
 if (payment_config('APIPAY_MODE') !== 'live') { http_response_code(200); exit; }
 $data = $payload['data'] ?? null;
 if (!is_array($data) || ($data['type'] ?? '') !== 'IN') { http_response_code(200); exit; }
-$orderId = (string)($data['content'] ?? '');
+$rawContent = (string)($data['content'] ?? '');
+$orderId = preg_match('/(?<![A-F0-9])(NAP[A-F0-9]{24})(?![A-F0-9])/i', $rawContent, $matches) ? strtoupper($matches[1]) : '';
 $transactionId = (string)($data['transactionId'] ?? '');
 $amount = (string)($data['amount'] ?? '');
-if (!preg_match('/^NAP[A-F0-9]{24}$/', $orderId) || $transactionId === '' || !ctype_digit($amount)) { http_response_code(200); exit; }
+if ($orderId === '' || $transactionId === '' || !ctype_digit($amount)) { http_response_code(200); exit; }
 $stmt = $conn->prepare('SELECT d.amount, d.method, r.bank_public_id, r.account_number FROM deposit_orders d JOIN apipay_requests r ON r.order_id=d.order_id WHERE d.order_id=?');
 $stmt->bind_param('s', $orderId); $stmt->execute(); $order = $stmt->get_result()->fetch_assoc(); $stmt->close();
+$expectedAcct = (string)($order['account_number'] ?? '');
+$incomingAcct = (string)($data['accountNumber'] ?? '');
+$incomingVa = (string)($data['vaNumber'] ?? '');
+$acctMatches = $expectedAcct !== '' && (
+    ($incomingAcct !== '' && hash_equals($expectedAcct, $incomingAcct)) ||
+    ($incomingVa !== '' && hash_equals($expectedAcct, $incomingVa))
+);
 if (!$order || $order['method'] !== 'bank' || (string)$order['amount'] !== $amount ||
     !hash_equals((string)$order['bank_public_id'], (string)($data['bankAccountPublicId'] ?? '')) ||
-    !hash_equals((string)$order['account_number'], (string)($data['accountNumber'] ?? ''))) {
+    !$acctMatches) {
     http_response_code(200); exit;
 }
 try {
