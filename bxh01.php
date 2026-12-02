@@ -71,7 +71,7 @@ usort($topTask, fn($a,$b)=>($b['main'] <=> $a['main']) ?: ($b['sub'] <=> $a['sub
 $topTask = array_slice($topTask,0,20);
 
 $topNap = [];
-$res = $conn->query("SELECT p.name, p.gender, a.tongnap FROM player p JOIN account a ON p.account_id = a.id WHERE a.tongnap > 0");
+$res = $conn->query("SELECT COALESCE((SELECT p.name FROM player p WHERE p.account_id = a.id LIMIT 1), a.username) AS name, (SELECT p.gender FROM player p WHERE p.account_id = a.id LIMIT 1) AS gender, a.tongnap FROM account a WHERE a.tongnap > 0");
 while($row = $res->fetch_assoc()){
     $topNap[] = $row;
 }
