@@ -15,7 +15,7 @@ session_start();
         body { margin: 0; background: #b3afaf; font-family: Arial, sans-serif; color: #3c1b09; }
         .register-page { max-width: 630px; margin: 16px auto; background: #ffaf4c; border-radius: 15px; overflow: hidden; box-shadow: 0 8px 24px #0002; }
         .register-header { background: #ff5601; text-align: center; padding: 16px 8px 5px; }
-        .register-header img { width: 180px; max-width: 55%; height: auto; }
+        .register-header img { width: 280px; max-width: 90%; height: auto; }
         .menu2 { background: #ff5601; padding-bottom: 4px; }
         .menu2 table { border-spacing: 4px; }
         .register-content { padding: 28px 24px 36px; }
@@ -42,7 +42,7 @@ session_start();
 </head>
 <body>
 <div class="register-page">
-    <div class="register-header"><a href="/index.php"><img src="/images/logo_sk_he.png" alt="Chú Bé Rồng Online"></a></div>
+    <div class="register-header"><a href="/index.php"><img src="/images/logo-tet-2026.png" alt="Chú Bé Rồng Online"></a></div>
     <div class="menu2">
         <table width="100%" cellspacing="4"><tr class="menu">
             <td><a href="/index.php">Trang Chủ</a></td>

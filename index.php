@@ -51,7 +51,7 @@ include_once 'connect.php';
             <div class="bg-content2">
                 <h1 class="a">
                     <a href="/" title="game bảy viên Chú Bé Rồng Online">
-                        <img height=90 src="/images/logo_sk_he.png" alt="game bảy viên Chú Bé Rồng Online" /></a>
+                        <img height=90 src="/images/logo-tet-2026.png" alt="game bảy viên Chú Bé Rồng Online" /></a>
                 </h1>
           <div id="top">
     <div class="link-more">

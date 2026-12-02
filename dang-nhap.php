@@ -73,7 +73,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <div class="div-12"><img height="12" src="/images/18-1.png" alt=""> Dành cho người chơi trên 18 tuổi. Chơi quá 180 phút mỗi ngày sẽ hại sức khỏe.</div>
     <div class="left_top"></div><div class="bg_top"><div class="right_top"></div></div>
     <div class="body-content"><div class="bg-content2">
-    <h1 class="a"><a href="/index.php"><img height="90" src="/images/logo_sk_he.png" alt="Chú Bé Rồng Online"></a></h1>
+    <h1 class="a"><a href="/index.php"><img height="90" src="/images/logo-tet-2026.png" alt="Chú Bé Rồng Online"></a></h1>
     <div class="menu2">
         <table width="100%" cellspacing="4"><tr class="menu">
             <td><a href="/index.php">Trang Chủ</a></td>
