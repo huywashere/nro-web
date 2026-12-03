@@ -157,6 +157,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="/view/static/css/site-fixes.css?v=9">
     <style>
         .fb-wrap { background: #ffaf4c; padding: 18px 16px 28px; color: #4b2817; min-height: 420px; }
+        .fb-tabs { display: flex; max-width: 608px; margin: 0 auto 12px; border-bottom: 2px solid #a54c14; gap: 4px; }
+        .fb-tabs a { display: inline-block; padding: 10px 15px; color: #66320f; text-decoration: none; font-weight: bold; border-radius: 7px 7px 0 0; }
+        .fb-tabs a.active { background: #fff9ee; color: #b74108; }
         .fb-card { max-width: 560px; margin: 10px auto; padding: 20px 22px; background: #fff9ee; border: 2px solid #d47b27; border-radius: 14px; box-shadow: 0 6px 18px #9d490b24; }
         .fb-card h1 { margin: 0 0 8px; color: #c84d09; font-size: 22px; text-align: center; }
         .fb-card .intro { margin: 0 0 16px; text-align: center; font-size: 13px; color: #6a442c; line-height: 1.5; }
@@ -191,6 +194,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             </tr></table>
         </div>
         <main class="fb-wrap">
+            <nav class="fb-tabs" aria-label="Tab diễn đàn"><a href="/forum.php">Diễn đàn</a><a class="active" href="/bao-loi-gop-y.php" aria-current="page">Báo lỗi &amp; Góp ý</a></nav>
             <div class="fb-card">
                 <h1>Báo Lỗi &amp; Góp Ý</h1>
                 <p class="intro">Gửi lỗi game/web hoặc đề xuất tính năng trực tiếp cho đội ngũ quản trị.</p>
