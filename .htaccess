@@ -1,4 +1,5 @@
 Options -Indexes
+AddType image/webp .webp
 
 <FilesMatch "(?i)(^\.|\.(sql|md|log|bak|env)$)">
     Require all denied
