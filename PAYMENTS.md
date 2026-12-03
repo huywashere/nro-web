@@ -38,6 +38,8 @@ Hệ thống hỗ trợ tự động gửi thông báo về Telegram Bot khi ng�
 
 - `TELEGRAM_BOT_TOKEN` — Token bot tạo từ `@BotFather`
 - `TELEGRAM_CHAT_ID` — ID người nhận hoặc ID nhóm Telegram (có thể nhập nhiều ID ngăn cách bằng dấu phẩy `,`)
+- `TELEGRAM_ADMIN_CHAT_IDS` — ID cuộc trò chuyện riêng của quản trị viên được phép dùng lệnh `/tongnap`; không cấp quyền cho nhóm.
+- `TELEGRAM_WEBHOOK_SECRET` — chuỗi ngẫu nhiên dùng làm `secret_token` khi đăng ký webhook Telegram tại `/telegram-bot.php`.
 - `TELEGRAM_NOTIFY_PENDING=0` *(tùy chọn)* — đặt `0` nếu chỉ muốn nhận thông báo khi giao dịch thành công, bỏ qua thông báo lúc mới tạo đơn chờ thanh toán.
 
 Sau khi cấu hình, vào `/admin/nap-tien.php` và bấm **Gửi thử Telegram** để xác nhận bot gửi tin thành công.
