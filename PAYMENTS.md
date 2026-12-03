@@ -39,7 +39,9 @@ Hệ thống hỗ trợ tự động gửi thông báo về Telegram Bot khi ng�
 - `TELEGRAM_BOT_TOKEN` — Token bot tạo từ `@BotFather`
 - `TELEGRAM_CHAT_ID` — ID người nhận hoặc ID nhóm Telegram (có thể nhập nhiều ID ngăn cách bằng dấu phẩy `,`)
 - `TELEGRAM_ADMIN_CHAT_IDS` — ID cuộc trò chuyện riêng của quản trị viên được phép dùng lệnh `/tongnap`; không cấp quyền cho nhóm.
-- `TELEGRAM_WEBHOOK_SECRET` — chuỗi ngẫu nhiên dùng làm `secret_token` khi đăng ký webhook Telegram tại `/telegram-bot.php`.
+- `TELEGRAM_WEBHOOK_SECRET` — chuỗi ngẫu nhiên bảo vệ endpoint nội bộ `/telegram-bot.php` khi tác vụ `deploy/telegram-poll.ps1` chuyển lệnh từ Telegram về web.
+
+Bot quản trị dùng `/tongnap` trong cuộc trò chuyện riêng để xem tổng các đơn `paid`. VPS chạy `deploy/telegram-poll.ps1` mỗi phút bằng Task Scheduler; cách này không cần mở webhook qua Cloudflare.
 - `TELEGRAM_NOTIFY_PENDING=0` *(tùy chọn)* — đặt `0` nếu chỉ muốn nhận thông báo khi giao dịch thành công, bỏ qua thông báo lúc mới tạo đơn chờ thanh toán.
 
 Sau khi cấu hình, vào `/admin/nap-tien.php` và bấm **Gửi thử Telegram** để xác nhận bot gửi tin thành công.
