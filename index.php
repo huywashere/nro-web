@@ -30,7 +30,7 @@ include_once 'connect.php';
     <link rel="stylesheet" href="/view/static/css/site-fixes.css?v=9">
     <script src="/view/static/js/side-network.js?v=2" defer></script>
     <script src="/view/static/js/animation.js?v7" type="text/javascript"></script>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
     <div class="snowEffect">
         <canvas id="snowcanvas" height="100%" width="100%"></canvas>
@@ -84,8 +84,8 @@ include_once 'connect.php';
             </div>
                             <div class="bg_top_22">
                     <img src="/images/home-banner.png" width="100%" alt="Khung cảnh lễ hội Ngọc Rồng Online">
-                    <img class="home-character home-character-left" src="/images/forum-hero-left.gif" alt="" aria-hidden="true">
-                    <img class="home-character home-character-right" src="/images/forum-hero-right.gif" alt="" aria-hidden="true">
+                    <img class="home-character home-character-left" src="/images/forum-hero-left.webp" alt="" aria-hidden="true">
+                    <img class="home-character home-character-right" src="/images/forum-hero-right.webp" alt="" aria-hidden="true">
                 </div>
             
         </div>
@@ -162,16 +162,16 @@ var url;
                             - Tương thích tất cả các dòng máy trên thị trường hiện nay: Máy tính PC, Điện thoại di động Nokia Java, Android, iPhone, Windows Phone, và máy tính bảng Android, iPad.</p>
                         <p class="content-p">Cơ Bản</p>
                         <p class="text-center">
-                            <img alt="" src="/images/gif//gif_maphongba.gif">&nbsp;
-                            <img alt="" src="/images/gif//gif_gif_Saiyain.gif">&nbsp;
-                            <img alt="" src="/images/gif/gif_supber_kame.gif">&nbsp;
+                            <img alt="" src="/images/gif/gif_maphongba.webp" loading="lazy" decoding="async">&nbsp;
+                            <img alt="" src="/images/gif/gif_gif_Saiyain.webp" loading="lazy" decoding="async">&nbsp;
+                            <img alt="" src="/images/gif/gif_supber_kame.webp" loading="lazy" decoding="async">&nbsp;
                         </p>
 
                         <p class="content-p">VIP</p>
                         <p class="text-center">
-                            <img alt="" src="/images/gif//gif_maphongba_VIP.gif">&nbsp;
-                            <img alt="" src="/images/gif//gif_gif_Saiyain_VIP.gif">&nbsp;
-                            <img alt="" src="/images/gif/gif_supber_kame_VIP.gif">&nbsp;
+                            <img alt="" src="/images/gif/gif_maphongba_VIP.webp" loading="lazy" decoding="async">&nbsp;
+                            <img alt="" src="/images/gif/gif_gif_Saiyain_VIP.webp" loading="lazy" decoding="async">&nbsp;
+                            <img alt="" src="/images/gif/gif_supber_kame_VIP.webp" loading="lazy" decoding="async">&nbsp;
                         </p>
                         <p class="text-center">
                             <a href="/?c=skill">Xem thêm</a>

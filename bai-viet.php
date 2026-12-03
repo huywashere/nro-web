@@ -31,7 +31,7 @@ require_once 'post_detail_logic.php';
         <link rel="stylesheet" href="/view/static/css/template.css?v=1.10">        		
          <link rel="stylesheet" type="text/css" href="https://forum.ngocrongonline.com/app/css/eff.css" />
         <link rel="stylesheet" href="/view/static/css/site-background.css?v=1" />
-    </head>
+    <script defer src="/view/static/js/site-guard.js?v=1"></script></head>
     <body>
     <div class="snowEffect">
         <canvas id="snowcanvas" height="100%" width="100%"></canvas>

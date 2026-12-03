@@ -258,7 +258,7 @@ document.addEventListener('DOMContentLoaded', () => {
 });
 </script>
 <link rel="stylesheet" href="/view/static/css/site-background.css?v=1">
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 
 <body>
 

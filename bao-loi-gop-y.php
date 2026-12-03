@@ -173,7 +173,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         .fb-alert.ok { background: #e4f8e7; color: #195d2b; border: 1px solid #a8dfB0; }
         @media (max-width: 480px) { .fb-card { padding: 16px 14px; } }
     </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 <div class="body_body">
     <div class="div-12"><img height="12" src="/images/18-1.png" alt=""> Dành cho người chơi trên 18 tuổi. Chơi quá 180 phút mỗi ngày sẽ hại sức khỏe.</div>

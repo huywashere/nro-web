@@ -203,7 +203,7 @@ $all_items_list = $conn->query("SELECT id, NAME, icon_id FROM item_template ORDE
         .update-shop-header:disabled { opacity: .6; cursor: wait; }
         .add-item-header:hover { background-color: var(--green); color: white; box-shadow: 0 4px 8px rgba(40, 167, 69, 0.3); }
     </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 
 <div class="wrapper">

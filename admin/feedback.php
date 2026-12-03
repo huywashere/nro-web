@@ -102,7 +102,7 @@ function fb_h($v): string {
         .actions button.del { background: #ef4444; color: #fff; }
         .actions button.done { background: #16a34a; color: #fff; }
     </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 <main>
     <a href="/admin/panel.php" style="color:#2563eb;font-weight:700;text-decoration:none;">← Quay lại Quản trị</a>

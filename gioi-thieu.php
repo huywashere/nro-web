@@ -31,7 +31,7 @@
 "></script> -->
 
     <script src="/view/static/js/animation.js?v4" type="text/javascript"></script>
-    </head>
+    <script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <?php include_once 'connect.php'; ?>
 <body>
     </body>

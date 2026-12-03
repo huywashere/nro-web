@@ -107,7 +107,7 @@ function post_editor_h($value): string {
         .editor button:hover { filter: brightness(.92); }
         .editor .error { padding: 10px 12px; border-radius: 5px; background: #ffe4e4; color: #a50000; border: 1px solid #efb4b4; margin-bottom: 12px; }
     </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 <header class="topbar">
     <nav class="topbar-inner" aria-label="Điều hướng chính">

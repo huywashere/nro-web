@@ -19,7 +19,7 @@ $release = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12
         code { overflow-wrap: anywhere; }
     </style>
     <link rel="stylesheet" href="/view/static/css/site-background.css?v=1">
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body class="download-page"><main>
     <p><a href="/forum.php">← Về trang chủ</a></p>
     <h1>Tải game Ngọc Rồng 2</h1>

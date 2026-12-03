@@ -134,13 +134,13 @@ $list = $conn->query("SELECT id, NAME, zones, max_player, mobs, npcs FROM map_te
         .select-card div { font-weight: bold; font-size: 13px; color: #1e293b; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
         .select-card small { color: #64748b; }
     </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 
 <div class="container">
     <div class="header-box">
         <div class="header-left">
-            <img src="/img/account.gif"> 
+            <img src="/img/account.webp">
             <div class="header-content">
                 <h1>Maps</h1>
                 <div class="menu-buttons">

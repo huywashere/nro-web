@@ -111,12 +111,12 @@ if(!$check || $check['is_admin'] != 1){ echo "Không có quyền!"; exit; }
 
         .header-right img { width: 500px; height: 200px; object-fit: contain; }
     </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 <div class="container">
     <div class="header-box">
         <div class="header-left">
-            <img src="/img/account.gif">
+            <img src="/img/account.webp">
             <div class="header-content">
                 <h1>Shop</h1> 
                 <div class="menu-buttons">

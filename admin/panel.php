@@ -220,7 +220,7 @@ if(isset($_POST['exec_reset']) && $isAdmin) {
         .bg-red { --shard-color: linear-gradient(135deg, var(--red), var(--red2)); }
         .locked { opacity: 0.3; filter: grayscale(1) !important; pointer-events: none; }
     </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 
 <div class="modal-overlay" id="popupModal">

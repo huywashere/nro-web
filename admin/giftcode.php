@@ -161,13 +161,13 @@ td.id-cell{ background:#93c5fd; font-weight:bold; user-select:none; }
 .detail-input:hover { background: linear-gradient(90deg, #b2ebf2, #80deea); box-shadow: 0 2px 6px rgba(0,0,0,0.2); }
 .detail-input.changed { border: 2px solid #22c55e; background: #d1fae5; }
 </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 
 <body>
 <div class="container">
     <div class="header-box">
         <div class="header-left">
-            <img src="/img/account.gif">
+            <img src="/img/account.webp">
             <div class="header-content">
                 <h1>Giftcode</h1>
                 <div class="menu-buttons">

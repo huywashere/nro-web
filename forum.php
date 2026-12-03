@@ -76,14 +76,14 @@ $conn->close();
 .forum-fb-status.ok{display:block;background:#e4f8e7;color:#195d2b;border:1px solid #9bd8a5}
 .forum-fb-status.err{display:block;background:#ffe4e4;color:#9c1f1f;border:1px solid #efb4b4}
 @media (max-width:560px){.forum-fb-row,.forum-fb-kinds{grid-template-columns:1fr}}
-</style></head>
+</style><script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 <header class="topbar"><nav class="topbar-inner" aria-label="Điều hướng chính">
 <a class="brand" href="/"><img src="/images/logo-tet-2026.png" alt="Chú Bé Rồng Online"></a>
 <a href="/">TRANG CHỦ</a><a href="/gioi-thieu.php">GIỚI THIỆU</a><a class="selected" href="/forum.php" aria-current="page">DIỄN ĐÀN</a><a href="/nap-tien.php">NẠP TIỀN</a><a href="https://zalo.me/g/lvulhxmnkraqeiy8jd5p" target="_blank" rel="noopener">BOX ZALO</a>
 </nav></header>
 <div class="page">
-<div class="hero"><img src="/images/home-banner.png" alt="Thế giới Chú Bé Rồng"><img class="hero-character left" src="/images/forum-hero-left.gif" alt="" aria-hidden="true"><img class="hero-character right" src="/images/forum-hero-right.gif" alt="" aria-hidden="true"><a href="<?= $is_logged_in ? '#bai-viet' : '/dang-nhap.php' ?>"><?= $is_logged_in ? 'XEM BÀI VIẾT' : 'ĐĂNG NHẬP' ?></a></div>
+<div class="hero"><img src="/images/home-banner.png" alt="Thế giới Chú Bé Rồng"><img class="hero-character left" src="/images/forum-hero-left.webp" alt="" aria-hidden="true"><img class="hero-character right" src="/images/forum-hero-right.webp" alt="" aria-hidden="true"><a href="<?= $is_logged_in ? '#bai-viet' : '/dang-nhap.php' ?>"><?= $is_logged_in ? 'XEM BÀI VIẾT' : 'ĐĂNG NHẬP' ?></a></div>
 <div class="columns"><main id="bai-viet">
 <div class="forum-tabs"><a class="active" href="/forum.php">Diễn Đàn</a><a href="/forum.php?filter=mine">Bài của tôi</a><a href="/forum.php?filter=admin">Bài của Admin</a></div>
 <div class="feed-filters"><a class="<?= $filter==='all'?'active':'' ?>" href="/forum.php">Tất cả bài đăng</a><a class="<?= $filter==='mine'?'active':'' ?>" href="/forum.php?filter=mine">Bài của tôi</a><a class="<?= $filter==='admin'?'active':'' ?>" href="/forum.php?filter=admin">Bài của Admin</a><span>Mới nhất</span></div>

@@ -105,7 +105,7 @@ $options = ($options_res && $options_res->num_rows > 0) ? $options_res->fetch_al
         
         pre { background: var(--dark); color: #38bdf8; padding: 20px; border-radius: 8px; white-space: pre-wrap; border-left: 5px solid var(--primary); font-size: 1rem; }
     </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 
 <div class="container">

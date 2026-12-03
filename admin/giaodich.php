@@ -137,12 +137,12 @@ $list = $conn->query($sql);
         .mini-icon { width: 24px; height: 24px; }
         .time-col { font-size: 15px; color: #475569; font-weight: bold; }
     </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 <div class="container">
     <div class="header-box">
         <div class="header-left">
-            <img src="/img/account.gif">
+            <img src="/img/account.webp">
             <div class="header-content">
                 <h1>Giao Dịch <span style="font-size: 0.5em; vertical-align: middle; background: #2563eb; color: white; padding: 4px 12px; border-radius: 20px;">Tổng: <?= number_format($total_transactions) ?></span></h1>
                 <div class="menu-buttons">

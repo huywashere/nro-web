@@ -72,7 +72,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <link rel="stylesheet" href="/view/static/css/template.css?v=1.10">
     <link rel="stylesheet" href="/view/static/css/site-fixes.css?v=7">
     <style>
-        body { margin: 0; font-family: Arial, sans-serif; color: #4b2817; background: #182b56 url('/images/account-forum-background.jpg') center center / cover fixed no-repeat; }
+        body { margin: 0; font-family: Arial, sans-serif; color: #4b2817; background: #182b56 url('/images/account-forum-background.webp') center center / cover fixed no-repeat; }
         .login-content { background: #ffaf4c; padding: 18px 16px 28px; min-height: 350px; box-sizing: border-box; }
         .login-content h1 { margin: 0 0 10px; padding-bottom: 8px; border-bottom: 1px solid #d5883b; color: #e85213; font-size: 24px; text-align: left; }
         .login-content .intro { margin: 0 0 18px; line-height: 1.5; }
@@ -105,7 +105,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         #registerMessage.success { background: #e4f8e7; color: #1c7330; }
         @media(max-width:480px) { .bg_top_22.goku-cover { height: 210px; } .auth-card { padding: 18px 15px; } }
     </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 <div class="body_body">
     <div class="div-12"><img height="12" src="/images/18-1.png" alt=""> Dành cho người chơi trên 18 tuổi. Chơi quá 180 phút mỗi ngày sẽ hại sức khỏe.</div>
@@ -122,7 +122,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             <td><a href="https://zalo.me/g/lvulhxmnkraqeiy8jd5p" target="_blank" rel="noopener">Box Zalo</a></td>
         </tr></table>
     </div>
-    <div class="bg_top_22 goku-cover"><img src="/images/goku-form-cover.gif" alt="Chú Bé Rồng Online"></div>
+    <div class="bg_top_22 goku-cover"><img src="/images/goku-form-cover.webp" alt="Chú Bé Rồng Online"></div>
     <main class="login-content"><div class="auth-card">
         <div class="auth-tabs" role="tablist" aria-label="Tài khoản">
             <button id="loginTab" type="button" role="tab" aria-controls="loginPanel" aria-selected="<?= $activeTab === 'login' ? 'true' : 'false' ?>">Đăng nhập</button>

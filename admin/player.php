@@ -411,13 +411,13 @@ td{ padding:12px; text-align:center; border-bottom:1px solid #e2e8f0; vertical-a
 .full-grid .item-slot { width: 55px; height: 55px; }
 .btn-del-mini { position: absolute; top: -8px; right: -8px; background: #ef4444; color: white; border: 2px solid white; border-radius: 50%; width: 22px; height: 22px; font-size: 12px; cursor: pointer; display: flex; align-items: center; justify-content: center; z-index: 10; font-weight: bold; }
 </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 <body>
 
 <div class="container">
     <div class="header-box">
         <div class="header-left">
-            <img src="/img/account.gif">
+            <img src="/img/account.webp">
           <div class="header-content">
     <h1>Player <span style="font-size: 0.5em; vertical-align: middle; background: #2563eb; color: white; padding: 4px 12px; border-radius: 20px;">Tổng: <?= number_format($total_players) ?></span></h1>
     <div class="menu-buttons">

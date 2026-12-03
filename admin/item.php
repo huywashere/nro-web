@@ -274,14 +274,14 @@ input.data { border: none; background: transparent; text-align: center; font-wei
 }
 .pagination a.active { background: #2563eb; color: white; }
 </style>
-</head>
+<script defer src="/view/static/js/site-guard.js?v=1"></script></head>
 
 <body>
 
 <div class="container">
     <div class="header-box">
         <div class="header-left">
-         <img src="/img/account.gif">
+         <img src="/img/account.webp">
          <div class="header-content">
     <h1>Item <span style="font-size: 0.5em; vertical-align: middle; background: #2563eb; color: white; padding: 4px 12px; border-radius: 20px;">Tổng: <?= number_format($total_items) ?></span></h1>
     <div class="menu-buttons">
