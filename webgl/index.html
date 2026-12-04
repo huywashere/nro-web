@@ -5,7 +5,7 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity WebGL Player | Ngọc Rồng 2</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css">
+    <link rel="stylesheet" href="TemplateData/style.css?v=tab2dec04">
   </head>
   <body>
     <div id="unity-container" class="unity-desktop">
@@ -59,9 +59,9 @@
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/WebGLBuild.loader.js";
       var config = {
-        dataUrl: buildUrl + "/WebGLBuild.data.gz?v=4539c464",
-        frameworkUrl: buildUrl + "/WebGLBuild.framework.js.gz?v=4539c464",
-        codeUrl: buildUrl + "/WebGLBuild.wasm.gz?v=4539c464",
+        dataUrl: buildUrl + "/WebGLBuild.data.gz?v=tab2dec04",
+        frameworkUrl: buildUrl + "/WebGLBuild.framework.js.gz?v=tab2dec04",
+        codeUrl: buildUrl + "/WebGLBuild.wasm.gz?v=tab2dec04",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Ngọc Rồng 2",
@@ -74,7 +74,7 @@
       // Set this to false if you want to decouple this synchronization from
       // happening inside the engine, and you would instead like to size up
       // the canvas DOM size and WebGL render target sizes yourself.
-      // config.matchWebGLToCanvasSize = false;
+      config.matchWebGLToCanvasSize = false;
 
       // If you would like all file writes inside Unity Application.persistentDataPath
       // directory to automatically persist so that the contents are remembered when
