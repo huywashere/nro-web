@@ -1,5 +1,8 @@
 Options -Indexes
 AddType image/webp .webp
+AddEncoding gzip .gz
+AddType application/wasm .wasm
+AddType application/javascript .js
 
 <FilesMatch "(?i)(^\.|\.(sql|md|log|bak|env)$)">
     Require all denied

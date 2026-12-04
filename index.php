@@ -71,6 +71,9 @@ include_once 'connect.php';
                             <a href="/forum.php" title="Diễn Đàn">Diễn Đàn</a>
                         </td>
                         <td>
+                            <a href="/choi-ngay.php">Chơi Trên Web</a>
+                        </td>
+                        <td>
                             <a href="/nap-tien.php">Nạp Tiền</a>
                         </td>
                         <td>
