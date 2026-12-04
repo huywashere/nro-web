@@ -4,6 +4,16 @@ AddEncoding gzip .gz
 AddType application/wasm .wasm
 AddType application/javascript .js
 
+<FilesMatch "\.wasm\.gz$">
+    ForceType application/wasm
+</FilesMatch>
+<FilesMatch "\.framework\.js\.gz$">
+    ForceType application/javascript
+</FilesMatch>
+<FilesMatch "\.data\.gz$">
+    ForceType application/octet-stream
+</FilesMatch>
+
 <FilesMatch "(?i)(^\.|\.(sql|md|log|bak|env)$)">
     Require all denied
 </FilesMatch>
