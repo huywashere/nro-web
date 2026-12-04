@@ -14,6 +14,7 @@ AddType application/javascript .js
 
 RewriteEngine On
 RewriteBase /
+RewriteRule ^game-bridge(?:/|$) - [F,L,NC]
 RewriteRule ^download/(?:NRO\.(?:apk|rar)|JAR\.jar)$ /tai-game.php [R=302,L,NC]
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteCond %{REQUEST_FILENAME} !-d
