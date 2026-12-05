@@ -24,6 +24,7 @@ $release = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12
     <p><a href="/forum.php">← Về trang chủ</a></p>
     <h1>Tải game Ngọc Rồng 2</h1>
     <p>Cả 3 bản Windows, Android và iOS dưới đây đã được đồng bộ trỏ về cùng một máy chủ game chính thức và dùng chung cơ sở dữ liệu tài khoản, nhân vật và tiến trình.</p>
+    <p class="note"><b>Để vào game:</b> <a href="/dang-ky.php">Đăng ký tài khoản</a> trên web, sau đó mở bản đã tải, chọn <b>Đổi tài khoản</b> và đăng nhập bằng đúng tài khoản vừa tạo. Nút <b>Chơi mới/Chơi thử</b> của các bản cài đặt cũ không hỗ trợ chơi khách trên máy chủ này.</p>
     <div class="cards">
         <article id="pc"><h2>Windows (Launcher tự cập nhật)</h2><p>Khuyên dùng: tải <code>Nro2Launcher.exe</code> (45 KB), đặt vào thư mục game (hoặc cạnh thư mục <code>Ngọc Rồng 2</code>) rồi mở — tự động tải/cập nhật khi có bản mới.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2Launcher.exe', ENT_QUOTES) ?>">Tải Launcher (EXE)</a><p><a href="<?= htmlspecialchars($release . 'Nro2-online-Windows.zip', ENT_QUOTES) ?>">Hoặc tải bản ZIP đầy đủ (49,3 MB)</a></p></article>
         <article id="android"><h2>Android</h2><p>Tải APK và cài đặt trên thiết bị Android hỗ trợ ứng dụng ARM 32-bit. Một số máy chỉ hỗ trợ ứng dụng 64-bit sẽ không cài được bản này.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2-online-Android.apk', ENT_QUOTES) ?>">Tải bản Android</a><p>42,1 MB</p></article>

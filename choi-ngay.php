@@ -12,15 +12,13 @@
     .home:focus-visible{outline:3px solid #ffac40}
     .fullscreen{position:fixed;z-index:2;top:max(10px,env(safe-area-inset-top));left:max(118px,calc(env(safe-area-inset-left) + 118px));padding:7px 10px;border:0;border-radius:6px;background:#713300e6;color:#fff;font:700 13px Arial,sans-serif;cursor:pointer}
     .fullscreen:focus-visible{outline:3px solid #ffac40}
-    .rotate{display:none}
-    @media (max-width:900px) and (orientation:portrait){.rotate{display:grid;place-items:center;position:fixed;z-index:3;inset:0;background:#111;color:#fff;text-align:center;padding:24px;box-sizing:border-box;font:700 20px/1.5 Arial,sans-serif}.home{z-index:4}}
+    @media (max-width:900px) and (orientation:portrait){.game{position:fixed;top:0;left:100vw;width:100vh;width:100dvh;height:100vw;transform-origin:top left;transform:rotate(90deg)}.home,.fullscreen{z-index:4}}
   </style>
 </head>
 <body>
   <a class="home" href="/" aria-label="Quay về trang chủ">← Trang chủ</a>
   <button class="fullscreen" type="button" id="fullscreen">⛶ Toàn màn hình</button>
-  <div class="rotate" role="status">Xoay ngang điện thoại để chơi toàn màn hình.</div>
-  <iframe class="game" src="/webgl/index.html?v=tab2dec04" title="Ngọc Rồng 2" allow="fullscreen; autoplay" allowfullscreen></iframe>
+  <iframe class="game" src="/webgl/index.html?v=loginplaydec05" title="Ngọc Rồng 2" allow="fullscreen; autoplay" allowfullscreen></iframe>
   <script>
     const button = document.getElementById('fullscreen');
     if (!document.documentElement.requestFullscreen) button.hidden = true;
