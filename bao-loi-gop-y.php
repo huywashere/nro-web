@@ -188,8 +188,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <td><a href="/index.php">Trang Chủ</a></td>
                 <td><a href="/gioi-thieu.php">Giới Thiệu</a></td>
                 <td><a href="/forum.php">Diễn Đàn</a></td>
-                <td><a href="/nap-tien.php">Nạp Tiền</a></td>
-                <td><a href="/dang-nhap.php">Đăng Nhập</a></td>
                 <td><a href="https://zalo.me/g/lvulhxmnkraqeiy8jd5p" target="_blank" rel="noopener">Box Zalo</a></td>
             </tr></table>
         </div>
