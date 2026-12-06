@@ -74,12 +74,6 @@ include_once 'connect.php';
                             <a href="/choi-ngay.php">Chơi Trên Web</a>
                         </td>
                         <td>
-                            <a href="/nap-tien.php">Nạp Tiền</a>
-                        </td>
-                        <td>
-                            <a href="/dang-nhap.php">Đăng Nhập</a>
-                        </td>
-                        <td>
                                           <a href="<?php echo htmlspecialchars($box_zalo_url ?? 'https://zalo.me/g/lvulhxmnkraqeiy8jd5p'); ?>" target="_blank">Box Zalo</a>
                         </td>
                     </tr>

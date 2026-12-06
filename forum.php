@@ -60,7 +60,7 @@ $conn->close();
 <body>
 <header class="topbar"><nav class="topbar-inner" aria-label="Điều hướng chính">
 <a class="brand" href="/"><img src="/images/logo-tet-2026.png" alt="Chú Bé Rồng Online"></a>
-<a href="/">TRANG CHỦ</a><a href="/gioi-thieu.php">GIỚI THIỆU</a><a class="selected" href="/forum.php" aria-current="page">DIỄN ĐÀN</a><a href="/choi-ngay.php">CHƠI TRÊN WEB</a><a href="/nap-tien.php">NẠP TIỀN</a><a href="https://zalo.me/g/lvulhxmnkraqeiy8jd5p" target="_blank" rel="noopener">BOX ZALO</a>
+<a href="/">TRANG CHỦ</a><a href="/gioi-thieu.php">GIỚI THIỆU</a><a class="selected" href="/forum.php" aria-current="page">DIỄN ĐÀN</a><a href="/choi-ngay.php">CHƠI TRÊN WEB</a><a href="/nap-tien.php">NẠP TIỀN</a><a href="/dang-nhap.php">ĐĂNG NHẬP</a><a href="https://zalo.me/g/lvulhxmnkraqeiy8jd5p" target="_blank" rel="noopener">BOX ZALO</a>
 </nav></header>
 <div class="page">
 <div class="hero"><img src="/images/home-banner.png" alt="Thế giới Chú Bé Rồng"><img class="hero-character left" src="/images/forum-hero-left.webp" alt="" aria-hidden="true"><img class="hero-character right" src="/images/forum-hero-right.webp" alt="" aria-hidden="true"><a href="<?= $is_logged_in ? '#bai-viet' : '/dang-nhap.php' ?>"><?= $is_logged_in ? 'XEM BÀI VIẾT' : 'ĐĂNG NHẬP' ?></a></div>
