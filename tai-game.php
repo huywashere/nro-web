@@ -1,6 +1,7 @@
 <?php
 declare(strict_types=1);
 $release = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/';
+$androidRelease = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12.07-android/Nro2-online-Android-universal-20261207.apk';
 ?>
 <!doctype html>
 <html lang="vi">
@@ -27,7 +28,7 @@ $release = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12
     <p class="note"><b>Để vào game:</b> <a href="/dang-ky.php">Đăng ký tài khoản</a> trên web, sau đó mở bản đã tải, chọn <b>Đổi tài khoản</b> và đăng nhập bằng đúng tài khoản vừa tạo. Nút <b>Chơi mới/Chơi thử</b> của các bản cài đặt cũ không hỗ trợ chơi khách trên máy chủ này.</p>
     <div class="cards">
         <article id="pc"><h2>Windows (Launcher tự cập nhật)</h2><p>Khuyên dùng: tải <code>Nro2Launcher.exe</code> (45 KB), đặt vào thư mục game (hoặc cạnh thư mục <code>Ngọc Rồng 2</code>) rồi mở — tự động tải/cập nhật khi có bản mới.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2Launcher.exe', ENT_QUOTES) ?>">Tải Launcher (EXE)</a><p><a href="<?= htmlspecialchars($release . 'Nro2-online-Windows.zip', ENT_QUOTES) ?>">Hoặc tải bản ZIP đầy đủ (49,3 MB)</a></p></article>
-        <article id="android"><h2>Android</h2><p>Tải APK và cài đặt trên thiết bị Android hỗ trợ ứng dụng ARM 32-bit. Một số máy chỉ hỗ trợ ứng dụng 64-bit sẽ không cài được bản này.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2-online-Android.apk', ENT_QUOTES) ?>">Tải bản Android</a><p>42,1 MB</p></article>
+        <article id="android"><h2>Android</h2><p>APK hỗ trợ cả ARM 32-bit và 64-bit (Android 5.1 trở lên). Nếu máy báo không thể cập nhật do chữ ký khác bản cũ, hãy gỡ bản cũ rồi cài bản này. Dữ liệu nhân vật lưu trên máy chủ.</p><a class="button" href="<?= htmlspecialchars($androidRelease, ENT_QUOTES) ?>">Tải bản Android</a><p>40,4 MB</p></article>
         <article id="ios"><h2>iPhone / iPad</h2><p>Bản IPA chưa ký (iOS 12.0+, bundle <code>com.DefaultCompany.DragonBoy002</code>). Cài đặt qua Sideloadly, AltStore, SideStore, ESign, Scarlet hoặc TrollStore.</p><a class="button" href="<?= htmlspecialchars($release . 'Nro2-online-iOS.ipa', ENT_QUOTES) ?>">Tải bản iOS (IPA)</a><p>30,7 MB</p></article>
         <article id="java"><h2>Java</h2><p>Chưa có client Java hợp lệ. Tệp JAR cũ trước đây là chương trình server, không chạy như game client. Vui lòng chọn bản Windows, Android hoặc iOS ở trên.</p></article>
     </div>

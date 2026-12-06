@@ -117,7 +117,7 @@ var url;
 		<a href="/?c=huong-dan">Hướng dẫn cài</a></figcaption>
 	</figure> -->
 	<figure>
-	  <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-Android.apk" title="Tải APK Android">
+	  <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.07-android/Nro2-online-Android-universal-20261207.apk" title="Tải APK Android ARM32 và ARM64">
 		<img height="35" src="/images/play.png" alt="CHÚ BÉ RỒNG ONLINE">
 		</a>
 		<br> <br>
