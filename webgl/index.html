@@ -5,8 +5,8 @@
     <meta http-equiv="Content-Type" content="text/html; charset=utf-8">
     <title>Unity WebGL Player | Ngọc Rồng 2</title>
     <link rel="shortcut icon" href="TemplateData/favicon.ico">
-    <link rel="stylesheet" href="TemplateData/style.css?v=loginplaydec05">
-    <script defer src="TemplateData/mobile-login.js?v=loginplaydec05"></script>
+    <link rel="stylesheet" href="TemplateData/style.css?v=qualitycapsuledec05">
+    <script defer src="TemplateData/mobile-login.js?v=qualitycapsuledec05"></script>
   </head>
   <body>
     <div id="unity-container" class="unity-desktop">
@@ -60,9 +60,9 @@
       var buildUrl = "Build";
       var loaderUrl = buildUrl + "/WebGLBuild.loader.js";
       var config = {
-        dataUrl: buildUrl + "/WebGLBuild.data.gz?v=loginplaydec05",
-        frameworkUrl: buildUrl + "/WebGLBuild.framework.js.gz?v=loginplaydec05",
-        codeUrl: buildUrl + "/WebGLBuild.wasm.gz?v=loginplaydec05",
+        dataUrl: buildUrl + "/WebGLBuild.data.gz?v=qualitycapsuledec05",
+        frameworkUrl: buildUrl + "/WebGLBuild.framework.js.gz?v=qualitycapsuledec05",
+        codeUrl: buildUrl + "/WebGLBuild.wasm.gz?v=qualitycapsuledec05",
         streamingAssetsUrl: "StreamingAssets",
         companyName: "DefaultCompany",
         productName: "Ngọc Rồng 2",
@@ -75,7 +75,7 @@
       // Set this to false if you want to decouple this synchronization from
       // happening inside the engine, and you would instead like to size up
       // the canvas DOM size and WebGL render target sizes yourself.
-      config.matchWebGLToCanvasSize = false;
+      config.matchWebGLToCanvasSize = true;
 
       // If you would like all file writes inside Unity Application.persistentDataPath
       // directory to automatically persist so that the contents are remembered when
@@ -98,7 +98,7 @@
 
         // To lower canvas resolution on mobile devices to gain some
         // performance, uncomment the following line:
-        // config.devicePixelRatio = 1;
+        config.devicePixelRatio = Math.min(window.devicePixelRatio || 1, 2);
 
 
       } else {
