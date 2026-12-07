@@ -11,6 +11,7 @@
     #nro-mobile-login input{display:block;box-sizing:border-box;width:100%;height:42px;margin:4px 0 8px;padding:8px;border:1px solid #aa6f44;border-radius:6px;background:#fff;color:#222;font:16px Arial,sans-serif}
     #nro-mobile-login button{width:100%;height:40px;border:0;border-radius:7px;background:#e96b00;color:#fff;font:700 16px Arial,sans-serif}
     #nro-mobile-login #nro-keyboard-close{margin-top:8px;background:#fff2d7;color:#5a3000;border:1px solid #a84d00}
+    @media (max-width:900px) and (orientation:portrait){#nro-keyboard-open{visibility:hidden}}
   `;
   doc.head.appendChild(style);
   const open = doc.createElement('button');
