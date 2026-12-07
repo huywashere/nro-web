@@ -1,8 +1,8 @@
 <?php
 declare(strict_types=1);
 $release = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/';
-$windowsRelease = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12.07-loginfix/Nro2-online-Windows-loginfix-20261207.zip';
-$androidRelease = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12.07-loginfix/Nro2-online-Android-loginfix-20261207.apk';
+$windowsRelease = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12.07-registration/Nro2-online-Windows-registration-20261207.zip';
+$androidRelease = 'https://github.com/huywashere/nro2-online/releases/download/v2026.12.07-registration/Nro2-online-Android-registration-20261207.apk';
 ?>
 <!doctype html>
 <html lang="vi">
