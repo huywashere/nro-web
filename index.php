@@ -127,7 +127,7 @@ var url;
 	  <a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2Launcher.exe" title="Tải Windows Launcher (tự cập nhật khi có bản mới)">
 		<img height="35" src="/images/pc.png" alt="CHÚ BÉ RỒNG ONLINE">
 		</a>
-		<figcaption><a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.07-windows/Nro2-online-Windows.zip" title="Tải bản Windows ZIP đầy đủ">Tải bản ZIP đầy đủ</a></figcaption>
+		<figcaption><a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.07-windows-password/Nro2-online-Windows.zip" title="Tải bản Windows ZIP đầy đủ">Tải bản ZIP đầy đủ</a></figcaption>
 	</figure>
 	<figure>
 		<a href="https://github.com/huywashere/nro2-online/releases/download/v2026.12.02/Nro2-online-iOS.ipa" title="Tải iOS IPA (cài qua Sideloadly/AltStore)">
