@@ -14,8 +14,8 @@ if($conn->connect_error){
 }
 // ===== GET DATA =====
 $username = trim($_POST['username'] ?? '');
-$oldpass  = trim($_POST['oldpass'] ?? '');
-$newpass  = trim($_POST['newpass'] ?? '');
+$oldpass  = (string)($_POST['oldpass'] ?? '');
+$newpass  = (string)($_POST['newpass'] ?? '');
 $captcha  = trim($_POST['captcha'] ?? '');
 
 $ipBucket = 'pwchange_ip:' . hash('sha256', security_client_ip());
