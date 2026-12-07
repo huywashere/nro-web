@@ -5,7 +5,7 @@
   const doc = host.document;
   const style = doc.createElement('style');
   style.textContent = `
-    #nro-keyboard-open{display:none;position:fixed;right:12px;bottom:12px;z-index:20;padding:9px 13px;border:2px solid #9c4c00;border-radius:9px;background:#ffc42d;color:#4a2700;font:700 15px Arial,sans-serif;box-shadow:0 3px 12px #0008}
+    #nro-keyboard-open{display:none;position:fixed;right:max(12px,env(safe-area-inset-right));top:max(4px,env(safe-area-inset-top));z-index:20;padding:8px 12px;border:2px solid #9c4c00;border-radius:9px;background:#ffc42d;color:#4a2700;font:700 15px Arial,sans-serif;box-shadow:0 3px 12px #0008}
     #nro-mobile-login{display:none;position:fixed;z-index:21;left:50%;bottom:max(12px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(94vw,420px);box-sizing:border-box;padding:12px;border:2px solid #bb5b08;border-radius:12px;background:#ffe3ae;box-shadow:0 10px 30px #0009;font:16px Arial,sans-serif}
     #nro-mobile-login label{display:block;margin:0 0 8px;color:#6d3200;font-weight:700}
     #nro-mobile-login input{display:block;box-sizing:border-box;width:100%;height:42px;margin:4px 0 8px;padding:8px;border:1px solid #aa6f44;border-radius:6px;background:#fff;color:#222;font:16px Arial,sans-serif}
