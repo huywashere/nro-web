@@ -33,6 +33,7 @@
   form.innerHTML = '<label>Tài khoản<input name="username" autocomplete="username" autocapitalize="off" spellcheck="false" required></label>' +
     '<label>Mật khẩu<input name="password" type="password" autocomplete="current-password" required></label>' +
     '<button type="submit">Đăng nhập vào game</button>' +
+    '<button type="button" id="nro-keyboard-register">Tạo tài khoản</button>' +
     '<button type="button" id="nro-keyboard-close">Đóng bàn phím</button>';
   doc.body.appendChild(form);
   const user = form.elements.username;
@@ -41,6 +42,19 @@
   const close = () => { form.style.display = 'none'; doc.activeElement?.blur(); };
   open.addEventListener('click', () => { form.style.display = 'block'; user.focus(); });
   form.querySelector('#nro-keyboard-close').addEventListener('click', close);
+  form.querySelector('#nro-keyboard-register').addEventListener('click', () => {
+    if (!form.reportValidity()) return;
+    if (pass.value.length < 6 || pass.value.length > 100) {
+      pass.setCustomValidity('Mật khẩu cần 6-100 ký tự để tạo tài khoản.');
+      pass.reportValidity();
+      pass.setCustomValidity('');
+      return;
+    }
+    send('SetUsername', user.value);
+    send('SetPassword', pass.value);
+    window.nroUnityInstance?.SendMessage('NROWebLoginBridge', 'Register');
+    close();
+  });
   user.addEventListener('input', () => send('SetUsername', user.value));
   pass.addEventListener('input', () => send('SetPassword', pass.value));
   form.addEventListener('submit', (event) => {
