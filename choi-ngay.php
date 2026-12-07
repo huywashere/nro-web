@@ -38,7 +38,7 @@
     </section>
   </div>
   <div class="rotate-hint" role="status">Xoay điện thoại sang ngang để chơi game và sử dụng các phím điều khiển.</div>
-  <iframe class="game" src="/webgl/index.html?v=auth20261207b" title="Ngọc Rồng 2" allow="fullscreen; autoplay" allowfullscreen></iframe>
+  <iframe class="game" src="/webgl/index.html?v=input20261207c" title="Ngọc Rồng 2" allow="fullscreen; autoplay" allowfullscreen></iframe>
   <script>
     const button = document.getElementById('fullscreen');
     const toggle = document.getElementById('controls-toggle');
