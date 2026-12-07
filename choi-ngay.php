@@ -21,7 +21,7 @@
   <a class="home" href="/" aria-label="Quay về trang chủ">← Trang chủ</a>
   <button class="fullscreen" type="button" id="fullscreen">⛶ Toàn màn hình</button>
   <div class="rotate-hint" role="status">Xoay điện thoại sang ngang để chơi game và sử dụng các phím điều khiển.</div>
-  <iframe class="game" src="/webgl/index.html?v=landscape20261207" title="Ngọc Rồng 2" allow="fullscreen; autoplay" allowfullscreen></iframe>
+  <iframe class="game" src="/webgl/index.html?v=touchcontrols20261207" title="Ngọc Rồng 2" allow="fullscreen; autoplay" allowfullscreen></iframe>
   <script>
     const button = document.getElementById('fullscreen');
     if (!document.documentElement.requestFullscreen) button.hidden = true;
