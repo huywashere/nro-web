@@ -154,6 +154,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 <div class="hint">4–12 ký tự: chữ, số hoặc dấu gạch dưới.</div>
                 <label for="registerPassword">Mật khẩu</label>
                 <div class="password-row"><input id="registerPassword" name="password" type="password" minlength="6" autocomplete="new-password" required><button type="button" class="show-password" id="showRegisterPassword" aria-label="Hiện mật khẩu">Hiện</button></div>
+                <div class="hint">Dùng đúng mật khẩu bạn đặt để đăng nhập trên web và trong game. Hệ thống lưu bản băm bảo mật, không tự đổi mật khẩu của bạn.</div>
                 <label for="confirmPassword">Nhập lại mật khẩu</label>
                 <input id="confirmPassword" type="password" minlength="6" autocomplete="new-password" required>
                 <button class="submit-button" id="registerSubmit" type="submit">Đăng Ký</button>
