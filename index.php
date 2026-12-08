@@ -124,7 +124,7 @@ var url;
 	</figure>
 	
 	<figure>
-	  <a href="/download/Nro2-Windows-20261206.zip" title="Tải bản Windows ZIP đầy đủ">
+	  <a href="/download/Nro2Launcher.exe" title="Tải game Windows EXE tự cập nhật">
 		<img height="35" src="/images/pc.png" alt="CHÚ BÉ RỒNG ONLINE">
 		</a>
 		<figcaption><a href="/download/Nro2-Windows-20261206.zip" title="Tải bản Windows ZIP đầy đủ">Tải bản ZIP đầy đủ</a></figcaption>
