@@ -42,13 +42,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $error = 'Tài khoản đã bị khóa.';
         } else {
             security_rate_limit_clear($conn, $userBucket);
-            if (!str_starts_with($storedPassword, 'pbkdf2$') && password_get_info($storedPassword)['algo'] === null) {
-                $upgraded = game_password_hash($password);
-                $upgrade = $conn->prepare('UPDATE account SET password=? WHERE id=? AND password=?');
-                $upgrade->bind_param('sis', $upgraded, $account['id'], $storedPassword);
-                $upgrade->execute();
-                $upgrade->close();
-            }
             session_regenerate_id(true);
             $_SESSION['user'] = $account['username'];
             $_SESSION['username'] = $account['username'];

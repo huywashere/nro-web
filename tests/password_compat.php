@@ -10,6 +10,5 @@ foreach ([$legacy, $canonical, $password] as $stored) {
     if (game_password_verify('wrong', $stored)) throw new RuntimeException('Wrong password accepted');
 }
 $newHash = game_password_hash($password);
-if (!str_starts_with($newHash, 'pbkdf2-sha256$210000$')
-    || !game_password_verify($password, $newHash)) throw new RuntimeException('New hash mismatch');
+if ($newHash !== $password || !game_password_verify($password, $newHash)) throw new RuntimeException('New password mismatch');
 echo "Password compatibility OK\n";

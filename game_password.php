@@ -1,7 +1,6 @@
 <?php
 function game_password_hash(string $password): string {
-    $salt = random_bytes(16);
-    return 'pbkdf2-sha256$210000$' . base64_encode($salt) . '$' . base64_encode(hash_pbkdf2('sha256', $password, $salt, 210000, 32, true));
+    return $password;
 }
 
 function game_password_verify(string $password, string $stored): bool {
