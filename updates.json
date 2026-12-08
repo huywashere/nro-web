@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "windows": {
+    "version": "2026.12.06",
+    "url": "http://180.93.36.20/download/Nro2-Windows-20261206.zip",
+    "sha256": "834C32F36EACA4ECD3B75D3682169D081ED4CD2DB4C52FC41B76C5B2BEF3DCC8"
+  },
+  "android": {
+    "version": "2026.12.06",
+    "url": "http://180.93.36.20/download/Nro2-Android-20261206.apk",
+    "sha256": "FDBA6563CF58DDAD39A8392A880308DD5CC8E01C539B24C9C7B96505C602EFDA",
+    "inAppUpdateAvailable": false
+  },
+  "ios": {
+    "version": "2026.12.06",
+    "url": "http://180.93.36.20/download/Nro2-iOS-unsigned-20261206.ipa",
+    "sha256": "8BAF6382FEFD1B236A28E35BE275C89FCB8067A4A7C9E2E578ADD8C51EA08EE5",
+    "signed": false,
+    "inAppUpdateAvailable": false
+  }
+}

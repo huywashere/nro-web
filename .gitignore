@@ -12,6 +12,9 @@ counter.json
 
 # Game client binaries and user uploaded media
 download/
+launcher/bin/
+launcher/obj/
+launcher/publish/
 images/forum/
 images/avatar/*
 !images/avatar/0.png
